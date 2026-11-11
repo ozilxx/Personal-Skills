@@ -1,0 +1,22 @@
+{
+ "title": "LIFTING PUMP - GROUND TANK TO ROOF TANKS",
+ "subtitle": "Rehabilitation Center - Hospital  |  REHAB FINAL.dxf  |  R4",
+ "rows": [
+  ["V", "Roof tanks volume", 200, "m3", "2 x 100 m3", "0", "in"],
+  ["t", "Filling time", 2, "h", "Design basis", "0.0", "in"],
+  ["Qh", "PUMP FLOW", "={V}/{t}", "m3/h", "1 duty + 1 standby", "0.0", "key"],
+  ["Q", "", "={Qh}/3600", "m3/s", "", "0.0000", ""],
+  ["d", "Inner diameter, Ø200 PPR PN16", 0.1452, "m", "", "0.0000", "in"],
+  ["v", "Velocity", "={Q}/(PI()*{d}^2/4)", "m/s", "Limit 2.0 m/s", "0.00", ""],
+  ["L", "Line length", 281, "m", "Design basis", "0", "in"],
+  ["Hs", "Static lift", 16, "m", "Design basis", "0.0", "in"],
+  ["rb", "Residual pressure", 0.5, "bar", "Design basis", "0.0", "in"],
+  ["res", "", "={rb}/0.0981", "m", "", "0.0", ""],
+  ["bar", "PUMP PRESSURE", 5, "bar", "Design basis", "0.0", "in"],
+  ["TDH", "PUMP HEAD", "={bar}/0.0981", "m", "", "0.0", "key"],
+  ["hf", "Friction and fittings allowance", "={TDH}-{Hs}-{res}", "m", "Design allowance over the line length", "0.0", ""],
+  ["eta", "Pump efficiency", 0.70, "-", "", "0.00", "as"],
+  ["P", "Shaft power", "=9.81*{Q}*{TDH}/{eta}", "kW", "", "0.0", ""],
+  ["M", "MOTOR", "MOTOR", "kW", "Next standard size, 15% margin", "0.0#", "key"]
+ ]
+}
