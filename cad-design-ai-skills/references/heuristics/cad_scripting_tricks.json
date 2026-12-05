@@ -1,0 +1,188 @@
+{
+  "ezdxf": {
+    "block_inserts_coordinates": {
+      "problem": "الكيانات (Entities) داخل الـ Blocks في الأوتوكاد تكون إحداثياتها محلية بالنسبة لنقطة إدراج البلوك وليس بالنسبة للمسقط العام (WCS).",
+      "solution": "يجب تحويل إحداثيات عناصر البلوك بضربها في مصفوفة التحويل (Transformation Matrix) الخاصة بالـ Insert Entity للحصول على الإحداثيات الحقيقية في المسقط.",
+      "code_snippet": "for entity in block_ref.virtual_entities(): # resolves transformation automatically in ezdxf",
+      "updated_at": "2026-09-23T20:03:00"
+    },
+    "windows_encoding_trick": {
+      "problem": "طباعة النصوص العربية على كونسول بايثون في بيئة Windows يسبب أحياناً خطأ 'charmap' codec can't encode characters بسبب ترميز cp1252.",
+      "solution": "إعادة ضبط ترميز المخرجات في أول السكربت عبر sys.stdout.reconfigure(encoding='utf-8') لضمان طباعة النصوص العربية والإنجليزية بسلاسة تامة.",
+      "code_snippet": "import sys\nsys.stdout.reconfigure(encoding='utf-8')",
+      "updated_at": "2026-09-23T20:03:00"
+    },
+    "linetype_setup_and_definition_guard": {
+      "problem": "عند إنشاء مستند DXF جديد عبر ezdxf.new('R2010') وتعيين نوع خط لطبقة معينة (مثل CENTER أو DASHED) غير مسجل في جدول LTYPE، يفشل الأوتوكاد فوراً في فتح الملف ويرفضه برسالة خطأ قاتلة: Error: Undefined line type CENTER in LayerTableRecord - Invalid or incomplete DXF input -- drawing discarded.",
+      "solution": "إلزامية تفعيل المعامل setup=True عند إنشاء المستند (doc = ezdxf.new('R2010', setup=True)) لتحميل كافة أنواع الخطوط القياسية (CENTER, DASHED, DOT, DASHDOT, PHANTOM)، والتحقق برمجياً من وجود أي نوع خط مستخدم في doc.linetypes أو إضافته صراحة عبر doc.linetypes.add() قبل ربطه بأي طبقة.",
+      "code_snippet": "doc = ezdxf.new('R2010', setup=True)\nrequired_linetypes = {'CENTER': ([1.25, 1.25, -0.25, 0.25, -0.25], 'Center ____ _ ____')}\nfor lt_name, (lt_pat, lt_desc) in required_linetypes.items():\n    if lt_name not in doc.linetypes:\n        doc.linetypes.add(lt_name, pattern=lt_pat, description=lt_desc)\n# Guard in layer creation:\nlay_ltype = ltype if ltype in doc.linetypes else 'Continuous'",
+      "updated_at": "2026-10-19T15:08:00"
+    }
+  },
+  "geometry": {
+    "polyline_closed_check": {
+      "problem": "بعض خطوط الحوائط أو الغرف في أوتوكاد المعماري تبدو مغلقة بصرياً لكنها مفتوحة برمجياً (IsClosed = False بفارق كسور الملليمتر).",
+      "solution": "تطبيق تسامح هندسي (Geometric Tolerance Epsilon = 1e-3) لدمج النقاط المتقاربة جداً لإغلاق المضلعات وحساب المساحات بدقة.",
+      "code_snippet": "def points_close(p1, p2, tol=0.01): return ((p1[0]-p2[0])**2 + (p1[1]-p2[1])**2)**0.5 < tol",
+      "updated_at": "2026-09-23T20:03:00"
+    }
+  },
+  "autocad_headless": {
+    "pdf_vector_window_plot": {
+      "problem": "تصدير صور المخططات الكبيرة عبر بايثون و matplotlib يستهلك ذاكرة ضخمة ويفقد جودة الخطوط والفرش وتبدو الصور مشوشة وغير واضحة.",
+      "solution": "استخدام AutoCAD Core Console (accoreconsole.exe) مع أمر LISP (command \"-plot\" ...) لطباعة نافذة محددة (Window Plot) مباشرة إلى PDF كـ Vector عالي الدقة في 6 ثوانٍ، ثم تحويله أو قصه عبر PyMuPDF بدقة 300 DPI.",
+      "code_snippet": "(command \"-plot\" \"yes\" \"Model\" \"DWG To PDF.pc3\" \"ISO full bleed A1 (841.00 x 594.00 MM)\" \"Millimeters\" \"Landscape\" \"No\" \"Window\" pt1 pt2 \"Fit\" \"Center\" \"Yes\" \"monochrome.ctb\" \"Yes\" \"As displayed\" pdf_path \"No\" \"Yes\")",
+      "updated_at": "2026-09-24T00:23:00"
+    },
+    "block_base_point_offset": {
+      "problem": "عند استخراج البلوكات من مخططات كاد سابقة عبر WBLOCK، غالباً ما تكون الكيانات مرسومة بإحداثيات بعيدة جداً عن نقطة الصفر الأصلية (INSBASE=(0,0,0))، مما يؤدي لظهور خطوط شاردة وإزاحات ضخمة عند إدراجها في المخطط الجديد.",
+      "solution": "حساب مركز الصندوق المحيط بالبلوك (cx, cy) برمجياً، وتحريك جميع الكيانات بالبلوك بمقدار (-cx, -cy) ليصبح مركز البلوك الهندسي مطابقاً تماماً لنقطة الصفر (0,0,0).",
+      "code_snippet": "(setq ss (ssget \"X\")) (command \"_.MOVE\" ss \"\" (list cx cy 0.0) '(0.0 0.0 0.0)) (setvar \"INSBASE\" '(0.0 0.0 0.0))",
+      "updated_at": "2026-09-26T20:30:00"
+    },
+    "block_scale_unit_normalization": {
+      "problem": "بعض البلوكات المستخرجة من مخططات الكاد الأصلية تكون مرسومة بوحدات ميكانيكية أو مليمترات (مثل مراوح الشفط AXI-F-IL1 أو الثريات) ومدرجة في المخطط الأصلي بسكيل صغير جداً مثل 0.000215، وإدراجها بسكيل 1.0 يجعلها تظهر بحجم مئات الأمتار على كامل اللوحة.",
+      "solution": "فحص سكيل إدراج البلوك في المخطط المصدري الأصلي عبر (assoc 41 ed)، ومعايرة مقاس البلوك داخلياً في مكتبة البلوكات بوحدة المتر الحقيقية (Real-World Meters) ليتم إدراجه بسكيل 1.0 متوافقاً مع المخطط المعماري.",
+      "code_snippet": "(command \"_.SCALE\" ss \"\" '(0.0 0.0 0.0) orig_scale)",
+      "updated_at": "2026-09-26T20:30:00"
+    },
+    "com_object_model_vs_command_line": {
+      "problem": "استخدام موجه أوامر أوتوكاد التفاعلي عبر AutoLISP (command ...) أو السكربتات النصية (.scr) يسبب أخطاء عدم تزامن (Desynchronization) كارثية؛ إذا اختلف عدد الأسئلة الفرعية (Prompts) لأمر مثل PLINE أو TEXT يبتلع أوتوكاد الإحداثيات اللاحقة كنصوص أو زوايا، مما يولد خطوطاً شاردة وحروفاً عملاقة وتشوهات.",
+      "solution": "الاعتماد الحصري على نموذج الكائنات المباشر (ActiveX COM Object Model) سواء عبر Python win32com أو دوال vla-* المباشرة؛ حيث يتم استدعاء الدوال مثل ModelSpace.InsertBlock و ModelSpace.AddLightWeightPolyline بمعاملات صريحة ومباشرة بدون أي وسيط موجه أوامر وبدون أي احتمالية للتداخل.",
+      "code_snippet": "acad = win32com.client.Dispatch('AutoCAD.Application')\nmsp = acad.ActiveDocument.ModelSpace\nblk = msp.InsertBlock(Point, 'Wall_Light.dwg', 1.0, 1.0, 1.0, 0.0)\npline = msp.AddLightWeightPolyline(CoordsArray)",
+      "updated_at": "2026-09-26T23:48:00"
+    },
+    "discipline_block_isolation": {
+      "problem": "استخراج بلوكات ميكانيكية أو تكييف (مثل AXI-F-IL1) واستخدامها كرموز كهربائية يؤدي لظهور نصوص وتوصيفات ضخمة داخل البلوك (مثل أسهم اتجاه الهواء أو أرقام الموديل بحجم آلاف النقاط) مما يشوه المخطط بالكامل.",
+      "solution": "الالتزام الصارم باستخراج الرموز الكهربائية فقط من مخطط الكهرباء المعتمد (مثل Fan_Outlet لمخارج الشفاط)، وفحص محتويات أي بلوك والتأكد من خلوه من أي نصوص شاردة قبل إدراجه.",
+      "code_snippet": "insert_block('Fan_Outlet', x, y, 'lighting', 0.0) # Correct electrical symbol",
+      "updated_at": "2026-09-26T23:48:00"
+    },
+    "autocad_com_progid_version": {
+      "problem": "عند وجود أكثر من إصدار أوتوكاد مثبت على الجهاز، فإن استدعاء win32com.client.Dispatch('AutoCAD.Application') قد يستدعي تلقائياً إصداراً قديماً (مثل 2013 / ProgID 19) مما يفشل في قراءة ملفات DWG الحديثة ويعطي خطأ not a valid drawing file.",
+      "solution": "تحديد رقم الإصدار الدقيق للـ ProgID صراحة (مثل AutoCAD.Application.26 لإصدار AutoCAD 2027) لضمان ربط COM بالإصدار الحديث الصحيح.",
+      "code_snippet": "acad = win32com.client.Dispatch('AutoCAD.Application.26')",
+      "updated_at": "2026-09-27T00:36:00"
+    },
+    "accoreconsole_stdin_hang_safeguard": {
+      "problem": "تشغيل accoreconsole بدون سكربت صريح أو بدون إغلاق قناة الإدخال stdin يجعل أوتوكاد ينتظر إدخال المستخدم التفاعلي في موجه الأوامر ويعلق السكربت للأبد.",
+      "solution": "تمرير سكربت ينتهي بـ QUIT Y صراحة، مع ضبط stdin=subprocess.DEVNULL وتحديد timeout قاطع في subprocess.run.",
+      "code_snippet": "subprocess.run([accore, '/i', dwg, '/s', scr, '/l', 'en-US'], stdin=subprocess.DEVNULL, timeout=45, capture_output=True)",
+      "updated_at": "2026-10-13T20:53:00"
+    },
+    "windows_8_3_short_paths_for_arabic": {
+      "problem": "تمرير مسارات مجلدات تحتوي على حروف عربية إلى موجه أوامر accoreconsole يسبب فشل القراءة وأخطاء ترميز ASCII/Unicode.",
+      "solution": "تحويل المسارات إلى صيغة المسار القصير 8.3 في ويندوز عبر win32api.GetShortPathName لضمان خلو المسار من أي حروف غير مدعومة.",
+      "code_snippet": "import win32api\nshort_path = win32api.GetShortPathName(str(full_path))",
+      "updated_at": "2026-10-13T20:53:00"
+    },
+    "ascii_temp_workspace_for_accoreconsole": {
+      "problem": "إذا كانت خاصية 8.3 Short Names معطلة على قرص العمل (مثل D: drive)، تفشل دوال win32api.GetShortPathName وتظل الحروف العربية موجودة، مما يسبب فشل accoreconsole عند تشغيل أوامر DXFIN أو OPEN داخل ملفات .scr النصية.",
+      "solution": "نسخ ملف الـ DXF إلى مجلد مؤقت آمن ونظيف في قرص النظام (C:\\Users\\...\\AppData\\Local\\Temp) عبر tempfile.mkdtemp()، وتشغيل التحويل وحفظ الـ DWG هناك باسم إنجليزي صرف، ثم نسخ ملف الـ DWG الناتج بعد اكتمال التحويل بنجاح، مما يمنح استقراراً وحصانة بنسبة 100% ضد أي مشاكل ترميز.",
+      "code_snippet": "temp_dir = Path(tempfile.mkdtemp(prefix='cad_conv_'))\ntemp_dxf = temp_dir / 'layout.dxf'\ntemp_dwg = temp_dir / 'layout.dwg'\nshutil.copy2(src_dxf, temp_dxf)\n# Run accoreconsole in temp_dir, then copy temp_dwg to final destination",
+      "updated_at": "2026-10-19T21:40:00"
+    },
+    "excel_sheet_title_31_char_limit": {
+      "problem": "تسمية أوراق العمل في الإكسل (Worksheet Title) بأسماء أطول من 31 حرفاً يولد تحذير UserWarning في openpyxl وقد يفشل فتح الملف في بعض إصدارات إكسل القديمة.",
+      "solution": "قص اسم ورقة العمل برمجياً بحد أقصى 31 حرفاً لضمان التوافق التام 100%.",
+      "code_snippet": "safe_title = raw_title[:31]\nws = wb.create_sheet(title=safe_title)",
+      "updated_at": "2026-10-13T20:53:00"
+    },
+    "dwg_version_header_detection": {
+      "problem": "اختلاف إصدار حفظ ملفات الـ DWG داخل نفس المشروع (مثلاً ملفات محفوظة بصيغة AC1032 لأوتوكاد 2018 وملفات AC1015 لأوتوكاد 2000) يسبب فشل فتح بعض الملفات إذا استُخدم محرك كونسول قديم.",
+      "solution": "قراءة أول 6 بايتات من ترويسة الملف (Header Bytes) لتحديد إصدار الملف برمجياً قبل توجيهه للمحرك المتوافق.",
+      "code_snippet": "with open(dwg_path, 'rb') as f:\n    version = f.read(6) # e.g. b'AC1015' (2000) or b'AC1032' (2018)",
+      "updated_at": "2026-10-13T20:53:00"
+    },
+    "pymupdf_titleblock_contact_sheet": {
+      "problem": "ملفات PDF المصدرة من أوتوكاد تحتوي على خطوط هندسية (Vector paths/shx) لا يمكن قراءتها كـ OCR نصي مباشر للتعرف على أرقام اللوحات وعناوينها.",
+      "solution": "استخدام PyMuPDF (fitz) لقص منطقة خرطوشة اللوحة (Title Block) من الركن الأيمن السفلي لكل صفحة بدقة 100-150 DPI، وتجميعها في لوحة فحص بصرية موحدة (Contact Sheet Grid) لمراجعة عشرات المخططات بصرياً في ثوانٍ معدودة.",
+      "code_snippet": "clip = pymupdf.Rect(rect.width * 0.72, rect.height * 0.72, rect.width * 0.99, rect.height * 0.99)\npix = page.get_pixmap(clip=clip, dpi=100)\npix.save('tb_page.png')",
+      "updated_at": "2026-10-13T22:16:00"
+    },
+    "headless_dialog_suppression": {
+      "problem": "عند تشغيل accoreconsole أو السكربتات التلقائية، إذا واجه أوتوكاد ملفاً يحتاج استبدال خطوط shx أو تحذيراً حول إصدار الملف يظهر مربع حوار يوقف العملية تماماً في الخلفية (Silent Hang).",
+      "solution": "إلزام السكربت أو ملف LISP بضبط متغيرات FILEDIA=0 و CMDDIA=0 و EXPERT=5 كأول خطوة لقمع أي نوافذ حوارية وإجبار المحرك على اتخاذ الخيارات الافتراضية الصامتة.",
+      "code_snippet": "(setvar \"FILEDIA\" 0)\n(setvar \"CMDDIA\" 0)\n(setvar \"EXPERT\" 5)",
+      "updated_at": "2026-10-06T22:30:00"
+    },
+    "side_database_fast_qto": {
+      "problem": "فتح المخططات الضخمة (40MB+) داخل محرر الرسم الكامل يستهلك موارد هائلة لتهيئة الرسوميات والـ Viewports مما يبطئ عمليات الحصر البرمجي.",
+      "solution": "استخدام قراءة قاعدة البيانات الجانبية (Side-Database Processing) عبر ReadDwgFile مباشرة في الذاكرة دون استدعاء محرك الرسم أو واجهة المستخدم (AcMgd)، مما يرفع سرعة الحصر والاستخراج بمعدل 10-30 ضعفاً.",
+      "code_snippet": "using (Database db = new Database(false, true)) { db.ReadDwgFile(path, FileOpenMode.OpenForReadAndAllShare, false, \"\"); }",
+      "updated_at": "2026-10-06T22:30:00"
+    },
+    "entity_handle_persistence": {
+      "problem": "تحديد وتتبع الكيانات الكهربائية (الكشافات، البرايز، اللوحات) بالإحداثيات فقط (X, Y) يسبب أخطاء فادحة عند تكرار الأدوار أو تحريك العناصر بكسور السنتيمتر.",
+      "solution": "الاعتماد الحصري على مقبض الكيان الدائم (Entity Handle) كمعرف فريد لا يتغير برمجياً لربط العنصر في الكاد بجدول الكميات أو جدول لوحة التوزيع (Panel Schedule).",
+      "code_snippet": "(setq ent_handle (cdr (assoc 5 (entget ent))))",
+      "updated_at": "2026-10-06T22:30:00"
+    },
+    "version_priority_discovery": {
+      "problem": "وجود إصدارات أوتوكاد متعددة (مثل AutoCAD 2013 بجانب AutoCAD 2027) قد يؤدي لاختيار الإصدار الأقدم تلقائياً إذا لم تكن القائمة مرتبة تنازلياً، مما يسبب تعليق البرنامج (Timeout) عند محاولة فتح ملفات DWG الحديثة.",
+      "solution": "ترتيب مسارات الفحص تنازلياً من أحدث إصدار (AutoCAD 2027 فأقل)، والتحقق من وجود accoreconsole في الإصدار الأحدث أولاً لتفادي مشاكل عدم توافق صيغ DWG الحديثة.",
+      "code_snippet": "DEFAULT_PATHS = [Path(r'C:\\Program Files\\Autodesk\\AutoCAD 2027\\accoreconsole.exe'), ...]",
+      "updated_at": "2026-10-06T22:33:00"
+    },
+    "dynamic_block_effectivename_resolution": {
+      "problem": "عند تعديل بارامترات البلوك الديناميكي في أوتوكاد، ينشئ البرنامج نسخة مجهولة تبدأ بـ *U (مثل *U38 أو *U81)، مما يؤدي لضياع اسم الرمز الأصلي. محاولة استخدام ActiveX عبر (vlax-ename->vla-object ent) تفشل تماماً داخل accoreconsole بخطأ 'bad argument type: VLA-OBJECT nil' لعدم تهيئة سيرفر COM في الوضع الرأسي (Headless).",
+      "solution": "استخراج الاسم الحقيقي للبلوك الديناميكي عبر DXF النقي مباشرة دون COM: من خلال فحص xdata لتسجيل البلوك في جدول الكتل (BLOCK_RECORD) والوصول لتطبيق 'AcDbBlockRepBTag'؛ حيث يحتوي كود 1005 على مقبض (Handle) البلوك الأصلي، ومنه نصل إلى الاسم الأصلي (group 2) بسرعة وموثوقية 100%.",
+      "code_snippet": "(defun get-effective-name (ent / blk-name blk-rec ed-br xdata app-data parent-h parent-ent true-name)\n  (setq blk-name (cdr (assoc 2 (entget ent))))\n  (if (and blk-name (wcmatch blk-name \"`*U*\"))\n    (progn\n      (setq blk-rec (tblobjname \"BLOCK\" blk-name))\n      (if blk-rec\n        (progn\n          (setq ed-br (entget (cdr (assoc 330 (entget blk-rec))) '(\"AcDbBlockRepBTag\")))\n          (setq xdata (assoc -3 ed-br))\n          (if xdata\n            (progn\n              (setq app-data (cdr (assoc \"AcDbBlockRepBTag\" (cdr xdata))))\n              (setq parent-h (cdr (assoc 1005 app-data)))\n              (if parent-h\n                (progn\n                  (setq parent-ent (handent parent-h))\n                  (if parent-ent (setq true-name (cdr (assoc 2 (entget parent-ent)))))\n                )\n              )\n            )\n          )\n        )\n      )\n      (if true-name true-name blk-name)\n    )\n    blk-name\n  )\n)",
+      "updated_at": "2026-10-06T23:33:00"
+    },
+    "self_healing_execution_feedback": {
+      "problem": "حدوث أخطاء غير متوقعة في المخططات مثل فقدان خطوط shx أو تلف جداول الكتل يوقف معالجة accoreconsole أو يؤدي لمخرجات فارغة دون تشخيص واضح.",
+      "solution": "تضمين آلية فحص الأخطاء الذاتي التلقائي (Self-Healing Loop) في بايثون؛ بحيث يراقب السكربت حجم مخرجات الاستخراج ويلتقط رسائل stderr/stdout ويطبق تصحيحات فورية (مثل استبدال الخطوط المفقودة أو تجاوز الكيانات التالفة) ويعيد المحاولة آلياً.",
+      "code_snippet": "if not out_file.exists() or out_file.stat().st_size == 0:\n    apply_cad_recovery_flags(cmd)\n    proc = retry_execution()",
+      "updated_at": "2026-10-06T23:22:00"
+    }
+  },
+  "autocad_live_com": {
+    "undo_transaction_grouping": {
+      "problem": "عند قيام الذكاء الاصطناعي برسم أو تعديل مئات الكيانات في جلسة أوتوكاد التفاعلية المفتوحة عبر COM، يسجل أوتوكاد كل عنصر كعملية منفصلة في سجل التراجع، مما يضطر المهندس للضغط على Ctrl+Z مئات المرات للتراجع.",
+      "solution": "تغليف عمليات الرسم والتعديل بين doc.StartUndoMark() و doc.EndUndoMark() لتجميع كافة تعديلات الوكيل في خطوة ذرية واحدة يمكن التراجع عنها بضغطة Ctrl+Z واحدة.",
+      "code_snippet": "doc.StartUndoMark()\ntry:\n    # batch drawing operations\nfinally:\n    doc.EndUndoMark()",
+      "updated_at": "2026-10-15T14:48:00"
+    },
+    "cmdactive_state_guard": {
+      "problem": "محاولة استدعاء دوال COM أثناء قيام المستخدم بأمر تفاعلي نشط في واجهة الأوتوكاد (مثل رسم خط أو أمر مفتوح) تسبب انهيار الاتصال بخطأ RPC_E_CALL_REJECTED.",
+      "solution": "فحص متغير CMDACTIVE في الأوتوكاد عبر doc.GetVariable('CMDACTIVE') قبل إرسال أي أمر؛ وإذا كانت قيمته غير صفرية يتم تنبيه المستخدم بإنهاء الأمر الحالي أو الضغط على Esc.",
+      "code_snippet": "if int(doc.GetVariable('CMDACTIVE')) != 0:\n    raise RuntimeError('Finish current AutoCAD command or press Esc.')",
+      "updated_at": "2026-10-15T14:48:00"
+    }
+  },
+  "excel_and_openpyxl": {
+    "dynamic_item_row_mapping": {
+      "problem": "عند كتابة سكربتات توليد الإكسيل التي تحتوي على ملخصات مشتريات (BOM) أو إشارات متبادلة بين شيتات متعددة، يؤدي تثبيت أرقام الصفوف يدويًا (Hardcoded Row Numbers) مثل G12 أو K45 إلى كسر المعادلات فور إضافة أي بند جديد أو تعديل عناوين الأقسام.",
+      "solution": "بناء قاموس تتبع ديناميكي أثناء كتابة الصفوف (item_row_map[item_id] = current_row)، واستخدامه لتركيب نصوص الصيغ الحسابية ديناميكياً بدقة 100% دون أي خطأ إزاحة.",
+      "code_snippet": "item_row_map = {}\nfor item in items:\n    current_row += 1\n    item_row_map[item['id']] = current_row\n# In summary box:\nws.cell(row=summary_row, column=3).value = f\"=G{item_row_map[wire_item_id]}\"",
+      "updated_at": "2026-10-15T16:30:00"
+    },
+    "rfq_supplier_comparison_formulas": {
+      "problem": "حساب ومقارنة أسعار الموردين داخل كود بايثون وحفظ النتائج كأرقام جامدة يسلب شيت التسعير مرونته التفاعلية، ويجبر المهندس على إعادة تشغيل السكربت كلما عدل المورد أسعاره.",
+      "solution": "تصدير معادلات إكسيل مرنة في خلايا المقارنة؛ بحيث تحسب الدالة =MIN() أفضل سعر تلقائياً وتستخرج فرق التكلفة ونسبة الوفر بصيغ ديناميكية وتنسيق شرطي جذاب.",
+      "code_snippet": "ws.cell(row=r, column=7).value = f\"=IF(AND(E{r}>0,F{r}>0),MIN(E{r},F{r}),IF(E{r}>0,E{r},IF(F{r}>0,F{r},D{r})))\"\nws.cell(row=r, column=8).value = f\"=D{r}-G{r}\"\nws.cell(row=r, column=9).value = f\"=IF(D{r}>0, H{r}/D{r}, 0)\"",
+      "updated_at": "2026-10-15T16:30:00"
+    },
+    "openpyxl_nested_formula_syntax_guard": {
+      "problem": "عند تركيب معادلات مركبة ديناميكياً من متغيرات فرعية (Sub-expressions)، إذا كانت المتغيرات تبدأ بعلامة (=)، يؤدي دمجها أو تغليفها بأقواس إلى توليد صيغ غير صالحة مثل '==' أو '(=G6+...)' مما يجعل برنامج Excel يكتشف خطأ في XML ويعرض رسالة استرداد 'Removed Records: Formula from sheetX.xml' ويحذف الصيغ.",
+      "solution": "بناء التعابير الحسابية الفرعية كنصوص مجردة (Pure Expressions) بدون علامة (=)، وإضافة علامة (=) واحدة فقط في أول السلسلة النهائية للصيغة.",
+      "code_snippet": "# Wrong: pts = f\"=G1+G2\"; f\"=({pts})*10\" -> produces =(=G1+G2)*10 (Corrupts Excel XML)\n# Correct: pts = f\"G1+G2\"; f\"=({pts})*10\" -> produces =(G1+G2)*10 (100% Valid Excel Formula)",
+      "updated_at": "2026-10-17T23:10:00"
+    }
+  },
+  "cad_shop_drawings": {
+    "true_ladder_tray_geometry_generation": {
+      "problem": "رسم الكابل تراي في الأوتوكاد كخط مفرد أو مستطيل محشو بهاتش مائل ANSI31 يعطي مظهراً بدائياً مشوشاً يخالف المعايير الهندسية للمخططات التنفيذية (MEP Shop Drawings) ويصعّب تمييز الكابلات الممددة فوقه.",
+      "solution": "توليد هندسة السلم الحقيقية (True Ladder Geometry): رسم قضيبين جانبيين متوازيين (Dual Side Rails)، وتقسيم المسار إلى درجات سلم مستعرضة (Transverse Rungs) كل 300 مم بالضبط، وإضافة وصلات ربط خضراء بارزة (Coupler Plates) كل 3.0 أمتار (طول الوصلة القياسية)، ورسم الأكواع (Elbows/Bends) بأقواس متحدة المركز (Concentric Arcs) وفق نصف قطر الانحناء المعتمد.",
+      "code_snippet": "for d in range(0, length, 300):\n    pt_r1 = p1 + dir_vec * d + norm_vec * (w/2)\n    pt_r2 = p1 + dir_vec * d - norm_vec * (w/2)\n    msp.add_line(pt_r1, pt_r2, dxfattribs={'layer': 'E-TRAY-RUNG', 'color': 8})\nfor c in range(0, length, 3000):\n    # add coupler plate markers at standard 3m modular joints",
+      "updated_at": "2026-10-19T23:15:00"
+    },
+    "multi_conductor_parallel_bundle_routing": {
+      "problem": "رسم كابلات الصواعد الرئيسية المتوازية (مثل صواعد 400A و 500A المكونة من عدة كابلات مسلحة 150 و 185 مم²) كخط واحد سميك فوق بعضها يمنع مهندس الموقع والجهة المعتمدة من حصر وتتبع عدد الكابلات ومساراتها المنفصلة.",
+      "solution": "توليد مصفوفة خطوط متوازية بإزاحة متعامدة ثابتة (Orthogonal Offset of 0.15m - 0.25m): حساب متجه العمودي على المسار وإزاحة كل كابل بمسافة محددة، مع تخصيص ألوان مميزة لكل مغذي ولوحة (مثل الأحمر لـ MDP1، الأزرق لـ MDP2، إلخ) وتثبيت أسهم اتجاه التيار ووسوم التوصيف (Leader Callouts) عند نقاط الدوران والتفرع.",
+      "code_snippet": "for i, feeder in enumerate(zone_feeders):\n    offset = (i - (n - 1) / 2.0) * spacing\n    offset_pts = [(p[0] + norm[0] * offset, p[1] + norm[1] * offset) for p in centerline_pts]\n    msp.add_lwpolyline(offset_pts, dxfattribs={'layer': 'E-CABLE-SUBFEEDER', 'color': feeder['color']})",
+      "updated_at": "2026-10-19T23:15:00"
+    }
+  }
+}
