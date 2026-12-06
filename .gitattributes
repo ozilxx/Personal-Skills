@@ -1,0 +1,9 @@
+# Store text files with LF line endings in the repo; Git converts on checkout per platform.
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.docx binary
+*.xlsx binary
+*.pdf binary
+*.woff2 binary
