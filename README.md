@@ -53,7 +53,7 @@ git -C "$HOME\.gemini\config\skills" pull
 ## Skills
 
 <!-- SKILLS:START -->
-34 skills. Each one is a top-level folder with a `SKILL.md`.
+33 skills. Each one is a top-level folder with a `SKILL.md`.
 
 ### MEP engineering (8)
 
@@ -76,14 +76,13 @@ git -C "$HOME\.gemini\config\skills" pull
 | [`notion-workspace-flow`](notion-workspace-flow/SKILL.md) | Route and save notes to Notion (Keep, Project Notes, Design Notes) in Ozil's formats and look. | 2026-12-12 |
 | [`ozil-work-sorter`](ozil-work-sorter/SKILL.md) | Sort Ozil's Google Drive work files, maintain indexes and logs, and add reading material to Gemini notebooks. | 2026-11-13 |
 | [`project-daily-linear-check`](project-daily-linear-check/SKILL.md) | Schedule a daily check that writes Claude project work into Linear before the Daily schedule sync. **Follow-up:** 4:45 PM daily check may duplicate the 5:45 PM evening sync in Claude. | 2026-11-17 |
-| [`verification-loop`](verification-loop/SKILL.md) | Verify non-trivial deliverables through repeatable checks, fixes, re-checks, and independent validation. | 2026-11-17 |
+| [`verification-loop`](verification-loop/SKILL.md) | Verify non-trivial deliverables through repeatable checks, fixes, re-checks, and independent validation. | 2026-12-12 |
 
-### Brand and design (2)
+### Brand and design (1)
 
 | Skill | What it does | Updated |
 | :--- | :--- | :--- |
-| [`liquid-glass`](liquid-glass/SKILL.md) | Add Apple-style liquid glass UI to a React app, or build a standalone glass page, with the bundled Liquid Glass UI kit. | 2026-12-09 |
-| [`ozil-brand`](ozil-brand/SKILL.md) | Apply the OZIL brand (colours, fonts, Liquid Glass, backgrounds, logo, voice) to anything visual made for Ozil. | 2026-12-12 |
+| [`ozil-brand`](ozil-brand/SKILL.md) | Ozil's one design and identity skill: OZIL colours, fonts, SVG Liquid Glass, backgrounds, logo and voice for anything visual. | 2026-12-12 |
 
 ### Writing and prompts (2)
 

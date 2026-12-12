@@ -1,6 +1,6 @@
 ---
 name: verification-loop
-description: Use for any non-trivial deliverable (code, scripts, PLC/automation logic, engineering calculations, sizing, spreadsheets, reports) before calling it done. Runs a check → fix → re-check loop against observable evidence, project-specific manual checks, and an independent second-method/grader pass, then hands off to verification-before-completion for the final evidence gate. Also use when the user says "verify", "double-check", "make sure it works", or "check your work".
+description: Use for any non-trivial deliverable (code, scripts, PLC/automation logic, engineering calculations, sizing, spreadsheets, reports) before calling it done. Runs a check → fix → re-check loop against observable evidence, project-specific manual checks, and an independent second-method/grader pass, then a final evidence gate: no completion claim without fresh evidence from this turn. Also use when the user says "verify", "double-check", "make sure it works", or "check your work".
 allowed-tools:
 - Read
 - Edit
@@ -12,10 +12,9 @@ allowed-tools:
 
 # Verification Loop
 
-Based on the Claude Code team's verification-loop practice. It wraps and chains
-`superpowers:verification-before-completion` rather than replacing it:
-that skill is the **final gate** ("no claim without fresh evidence"); this skill is
-the **loop** that gets the work to a state worth claiming.
+Based on the Claude Code team's verification-loop practice. It is the **loop**
+that gets the work to a state worth claiming, and it ends with its own **final gate**
+(Step 6: no claim without fresh evidence).
 
 **Core idea:** Verification is not a single check at the end. It is a cycle:
 `gather context → act → verify → (fail? fix and loop) → pass → gate → report`.
@@ -83,10 +82,12 @@ If any check fails:
    with what failed, what you tried, and your best hypothesis. Don't keep tweaking
    until something happens to pass.
 
-## Step 6 — Final gate (chained)
+## Step 6 — Final gate
 
-Invoke `superpowers:verification-before-completion` (or apply its rule if not installed):
-no completion claim without **fresh** evidence from this turn.
+Before you say it's done, apply this rule yourself: no completion claim without
+**fresh** evidence from this turn. Re-run the decisive check now (command,
+recalculation or screenshot) and quote its result; evidence from earlier in the
+session doesn't count.
 
 ## Step 7 — Report with evidence
 

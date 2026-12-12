@@ -111,7 +111,7 @@
       "folder": "verification-loop",
       "area": "workflow",
       "owner": "mine",
-      "updated": "2026-11-17",
+      "updated": "2026-12-12",
       "summary": "Verify non-trivial deliverables through repeatable checks, fixes, re-checks, and independent validation."
     },
     {
@@ -120,15 +120,7 @@
       "area": "brand-design",
       "owner": "mine",
       "updated": "2026-12-12",
-      "summary": "Apply the OZIL brand (colours, fonts, Liquid Glass, backgrounds, logo, voice) to anything visual made for Ozil."
-    },
-    {
-      "name": "liquid-glass",
-      "folder": "liquid-glass",
-      "area": "brand-design",
-      "owner": "mine",
-      "updated": "2026-12-09",
-      "summary": "Add Apple-style liquid glass UI to a React app, or build a standalone glass page, with the bundled Liquid Glass UI kit."
+      "summary": "Ozil's one design and identity skill: OZIL colours, fonts, SVG Liquid Glass, backgrounds, logo and voice for anything visual."
     },
     {
       "name": "47",
