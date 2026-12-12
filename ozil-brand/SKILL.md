@@ -5,7 +5,7 @@ description: "Apply Ozil's OZIL brand (colours, fonts, Liquid Glass, background 
 
 # OZIL brand
 
-Use this whenever you make or restyle something visual for Ozil: artifacts, pages, dashboards, decks, covers, social images, documents with a designed look, or his future website. The source of truth is BRAND.md v10 (Dec 12, 2026). When this skill and BRAND.md differ, BRAND.md wins.
+Use this whenever you make or restyle something visual for Ozil: artifacts, pages, dashboards, decks, covers, social images, documents with a designed look, or his future website. The source of truth is BRAND.md v12 (Dec 12, 2026). When this skill and BRAND.md differ, BRAND.md wins.
 
 ## Where the files are
 
@@ -58,7 +58,7 @@ Rules:
 ## Liquid Glass (signature material, approved)
 
 - Clear, thick glass that bends and magnifies the page's background photo at its rounded rim. The photo stays sharp through the glass.
-- **Banned:** `blur()`, `backdrop-filter`, frosted or milky glass, and WebGL glass kits (they fall back to blur on iPhone).
+- **Banned:** `blur()`, `backdrop-filter`, frosted or milky glass, and WebGL glass kits (they fall back to blur on iPhone). Never install a WebGL glass kit; use the SVG method below.
 - **How (web):** paint the page's background photo once as a still layer (`position: fixed`, `100lvh`), never redrawn on scroll. Inside each glass part, put a clipped copy of the same image lined up with it, bent at the rim by an SVG `feDisplacementMap` filter on the element, magnified about 6%, with a 1.5 px colour split. Each part paints only the area behind it. See `liquid.tsx`.
 - **Depth:** a curved bevel at the rim, a lit top edge, a darker lower inner edge, a 1 px Cream rim at 35% and a soft shadow under it.
 - **Where:** buttons, tabs, nav and status pills, menus, search, dialogs, toasts, small cards, and one hero lens per screen. **Never** on page grounds, sidebars, large panels, tables, drawings, schedules, print or PDF (those stay solid Carbon with the rim). Cream pages have no glass. No glass on glass.
@@ -97,7 +97,8 @@ Rules:
 
 ## Voice (for any text on the piece)
 
-- Tagline: "Engineered calm." Essence: precise work, calmly delivered.
+- Tagline: "Built to be invisible." It is the one tagline, used everywhere; no other taglines or slogans.
+- Write the name "Ozil" in running text; "OZIL" appears only as the logo.
 - Lead with the answer; exact numbers and units; plain technical English; short sentences; no exclamation marks; no hype words (revolutionary, game-changing, cutting-edge); English only.
 - Say "Coordinated with HVAC on Level 03.", never "Seamlessly integrated solutions."
 
