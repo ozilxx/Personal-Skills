@@ -53,9 +53,9 @@ git -C "$HOME\.gemini\config\skills" pull
 ## Skills
 
 <!-- SKILLS:START -->
-33 skills. Each one is a top-level folder with a `SKILL.md`.
+30 skills. Each one is a top-level folder with a `SKILL.md`.
 
-### MEP engineering (8)
+### MEP engineering (7)
 
 | Skill | What it does | Updated |
 | :--- | :--- | :--- |
@@ -64,18 +64,16 @@ git -C "$HOME\.gemini\config\skills" pull
 | [`mep-boiler-load`](mep-boiler-load/SKILL.md) | Size domestic hot-water heaters and storage from fixture counts using the ASHRAE / ASPE method, with Excel output. | 2026-11-08 |
 | [`mep-coordination`](mep-coordination/SKILL.md) | Coordinate architecture with MEP plant rooms, shafts, risers, service zones, routes, access, penetrations, and clashes. | 2026-11-23 |
 | [`mep-pipe-takeoff`](mep-pipe-takeoff/SKILL.md) | Produce diameter-and-length pipe takeoffs from single-line DXF/DWG water-supply drawings into Excel. | 2026-11-08 |
-| [`mep-project-orchestrator`](mep-project-orchestrator/SKILL.md) | Turn an MEP consulting scope into a scheduled ClickUp project and a deliverable-driven completion strategy. **Follow-up:** Still builds projects in ClickUp; Ozil plans in Linear now. | 2026-05-29 |
 | [`mep-pump-calcs`](mep-pump-calcs/SKILL.md) | Calculate lifting/transfer and booster pump flow, head, velocity, shaft power, and motor size in Excel sheets. | 2026-11-08 |
 | [`water-routing`](water-routing/SKILL.md) | Route cold/hot water supply piping into DXF/DWG floor plans with approval gates, QA checks, and versioned output. | 2026-11-08 |
 
-### Workflow and tools (5)
+### Workflow and tools (4)
 
 | Skill | What it does | Updated |
 | :--- | :--- | :--- |
 | [`linear-project-dossier`](linear-project-dossier/SKILL.md) | Build or update a Project Dossier document in Linear for one of Ozil's projects, in the Ozil look. | 2026-12-12 |
 | [`notion-workspace-flow`](notion-workspace-flow/SKILL.md) | Route and save notes to Notion (Keep, Project Notes, Design Notes) in Ozil's formats and look. | 2026-12-12 |
 | [`ozil-work-sorter`](ozil-work-sorter/SKILL.md) | Sort Ozil's Google Drive work files, maintain indexes and logs, and add reading material to Gemini notebooks. | 2026-11-13 |
-| [`project-daily-linear-check`](project-daily-linear-check/SKILL.md) | Schedule a daily check that writes Claude project work into Linear before the Daily schedule sync. **Follow-up:** 4:45 PM daily check may duplicate the 5:45 PM evening sync in Claude. | 2026-11-17 |
 | [`verification-loop`](verification-loop/SKILL.md) | Verify non-trivial deliverables through repeatable checks, fixes, re-checks, and independent validation. | 2026-12-12 |
 
 ### Brand and design (1)
@@ -91,7 +89,7 @@ git -C "$HOME\.gemini\config\skills" pull
 | [`47`](47/SKILL.md) | Turn rough prompts or ideas into finished, ready-to-send prompts optimized for Opus 4.7 in Claude's chat apps. **Follow-up:** Written for Opus 4.7; newer Claude models are out. | 2026-05-15 |
 | [`humanizer`](humanizer/SKILL.md) | Remove signs of AI-generated writing to make text sound natural and human-written, with optional voice matching. | 2026-04-25 |
 
-### Anthropic built-in (backup copies) (17)
+### Anthropic built-in (backup copies) (16)
 
 | Skill | What it does | Updated |
 | :--- | :--- | :--- |
@@ -110,8 +108,16 @@ git -C "$HOME\.gemini\config\skills" pull
 | [`pdf`](pdf/SKILL.md) | Read, create, edit, combine, split, secure, OCR, and extract content from PDF files. | 2026-12-01 |
 | [`pptx`](pptx/SKILL.md) | Create, read, and edit PowerPoint decks and templates. | 2026-12-05 |
 | [`skill-creator`](skill-creator/SKILL.md) | Create and improve skills, then test them with evals and benchmarks. | 2026-12-07 |
-| [`theme-factory`](theme-factory/SKILL.md) | Style slides, docs, and HTML pages with one of 10 preset themes or a newly generated one. | 2026-09-14 |
 | [`xlsx`](xlsx/SKILL.md) | Open, edit, build, and fix spreadsheets (.xlsx, .csv, .tsv) with formulas, formatting, and charts. | 2026-12-05 |
+
+### Removed on purpose
+
+These were deleted and must not be added back, even if they still exist in Claude.
+
+- `liquid-glass` (2026-12-12): ozil-brand is the only design and identity skill
+- `mep-project-orchestrator` (2026-12-12): Built projects in ClickUp; Linear work follows the agreed Linear setup
+- `theme-factory` (2026-12-12): ozil-brand covers all styling
+- `project-daily-linear-check` (2026-12-12): The evening sync in Claude covers the daily Linear check
 <!-- SKILLS:END -->
 
 ## Raw `.skill` archives

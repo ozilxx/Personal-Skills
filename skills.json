@@ -1,5 +1,5 @@
 {
-  "description": "Index of every skill in this repo. Each skill is a top-level folder holding SKILL.md. Edit this file, then run: python scripts/build_index.py",
+  "description": "Index of every skill in this repo. Each skill is a top-level folder holding SKILL.md. Edit this file, then run: python scripts/build_index.py. Skills under 'removed' were deleted on purpose; never add them back, even if they still exist in Claude.",
   "areas": {
     "mep": "MEP engineering",
     "workflow": "Workflow and tools",
@@ -49,15 +49,6 @@
       "summary": "Produce diameter-and-length pipe takeoffs from single-line DXF/DWG water-supply drawings into Excel."
     },
     {
-      "name": "mep-project-orchestrator",
-      "folder": "mep-project-orchestrator",
-      "area": "mep",
-      "owner": "mine",
-      "updated": "2026-05-29",
-      "summary": "Turn an MEP consulting scope into a scheduled ClickUp project and a deliverable-driven completion strategy.",
-      "follow_up": "Still builds projects in ClickUp; Ozil plans in Linear now."
-    },
-    {
       "name": "mep-pump-calcs",
       "folder": "mep-pump-calcs",
       "area": "mep",
@@ -96,15 +87,6 @@
       "owner": "mine",
       "updated": "2026-11-13",
       "summary": "Sort Ozil's Google Drive work files, maintain indexes and logs, and add reading material to Gemini notebooks."
-    },
-    {
-      "name": "project-daily-linear-check",
-      "folder": "project-daily-linear-check",
-      "area": "workflow",
-      "owner": "mine",
-      "updated": "2026-11-17",
-      "summary": "Schedule a daily check that writes Claude project work into Linear before the Daily schedule sync.",
-      "follow_up": "4:45 PM daily check may duplicate the 5:45 PM evening sync in Claude."
     },
     {
       "name": "verification-loop",
@@ -260,20 +242,34 @@
       "summary": "Create and improve skills, then test them with evals and benchmarks."
     },
     {
-      "name": "theme-factory",
-      "folder": "theme-factory",
-      "area": "anthropic-built-in",
-      "owner": "anthropic",
-      "updated": "2026-09-14",
-      "summary": "Style slides, docs, and HTML pages with one of 10 preset themes or a newly generated one."
-    },
-    {
       "name": "xlsx",
       "folder": "xlsx",
       "area": "anthropic-built-in",
       "owner": "anthropic",
       "updated": "2026-12-05",
       "summary": "Open, edit, build, and fix spreadsheets (.xlsx, .csv, .tsv) with formulas, formatting, and charts."
+    }
+  ],
+  "removed": [
+    {
+      "name": "liquid-glass",
+      "removed": "2026-12-12",
+      "reason": "ozil-brand is the only design and identity skill"
+    },
+    {
+      "name": "mep-project-orchestrator",
+      "removed": "2026-12-12",
+      "reason": "Built projects in ClickUp; Linear work follows the agreed Linear setup"
+    },
+    {
+      "name": "theme-factory",
+      "removed": "2026-12-12",
+      "reason": "ozil-brand covers all styling"
+    },
+    {
+      "name": "project-daily-linear-check",
+      "removed": "2026-12-12",
+      "reason": "The evening sync in Claude covers the daily Linear check"
     }
   ]
 }
