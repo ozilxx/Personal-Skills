@@ -53,7 +53,7 @@ export default function Demo() {
 - Every button of a dense form: keep the glass for the action that matters.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/button.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button.json
 ```
 
 > The button underneath is UI SDK's, so Button needs `@ui-sdk/core` and `@ui-sdk/react`. Return a Promise from `onClick` and the button stays pending until it settles: it ignores further presses and says so to screen readers. The install command adds both packages at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -215,7 +215,7 @@ Colour tinted glass with a normal class such as `bg-sky-500`; the glass paints i
 
 ```tsx
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons'
+import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 
 import { GlassButton } from '@/components/liquid-glass'
 
@@ -225,13 +225,11 @@ export default function Demo() {
   return (
     <div className="flex flex-col items-center gap-6 text-center">
       <div>
-        <p className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">Free and open source</p>
-        <p className="mt-2 text-base text-neutral-600 dark:text-neutral-400">MIT licensed. Copy the files, they are yours.</p>
+        <p className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">Start building</p>
+        <p className="mt-2 text-base text-neutral-600 dark:text-neutral-400">Everything you need is in the docs.</p>
       </div>
-      <GlassButton asChild material="tinted" size="lg" icon={<HugeiconsIcon icon={ArrowUpRight01Icon} />} className="bg-violet-600 text-white">
-        <a href="https://github.com/bilalgursen/liquid-glass" target="_blank" rel="noreferrer">
-          Star on GitHub
-        </a>
+      <GlassButton asChild material="tinted" size="lg" icon={<HugeiconsIcon icon={ArrowRight02Icon} />} className="bg-violet-600 text-white">
+        <a href="/docs">Read the docs</a>
       </GlassButton>
     </div>
   )
@@ -443,7 +441,7 @@ export default function Demo() {
 - More than one per screen: the droplet is the kit's one gooey effect, keep it special.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/action-button.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/action-button.json
 ```
 
 ## Usage
@@ -629,7 +627,7 @@ export default function Demo() {
 - Long lists of options: use a select.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/tabs.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/tabs.json
 ```
 
 > The behaviour (one tab stop, arrow keys, a hidden radio per option for forms) comes from UI SDK's segmented control, so Tabs needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -697,6 +695,61 @@ export default function Demo() {
 }
 ```
 
+### Vertical
+
+```tsx
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CropIcon, Cursor01Icon, Layers01Icon, TextIcon } from '@hugeicons/core-free-icons'
+import { useState } from 'react'
+
+import { GlassTabs } from '@/components/liquid-glass'
+
+/** Words in the page's language (its `lang`), chosen by CSS so the first paint is already right. */
+const Say = ({ en, tr }: { en: string; tr: string }) => (
+  <>
+    <span className="[&:lang(tr)]:hidden">{en}</span>
+    <span className="hidden [&:lang(tr)]:inline">{tr}</span>
+  </>
+)
+
+const tools = {
+  select: { title: <Say en="Select" tr="Seç" />, hint: <Say en="Move, align and resize layers" tr="Katmanları taşı, hizala, boyutlandır" /> },
+  crop: { title: <Say en="Crop" tr="Kırp" />, hint: <Say en="Trim frame to 16:9 or 4:5" tr="Kareyi 16:9 ya da 4:5 olarak kırp" /> },
+  text: { title: <Say en="Type" tr="Yazı" />, hint: <Say en="Add heading or caption text" tr="Başlık ya da alt yazı ekle" /> },
+  layers: { title: <Say en="Layers" tr="Katmanlar" />, hint: <Say en="Group, mask and reorder" tr="Grupla, maskele, yeniden sırala" /> },
+}
+
+// `orientation="vertical"` stacks the options and drags the lens up and down. The labels and the
+// card beside them speak the page's language.
+export default function Demo() {
+  const [tool, setTool] = useState<keyof typeof tools>('select')
+  const { title, hint } = tools[tool]
+  return (
+    <div className="flex items-center gap-8">
+      <GlassTabs
+        aria-label="Tools"
+        orientation="vertical"
+        size="lg"
+        value={tool}
+        onValueChange={setTool}
+        options={[
+          { value: 'select', label: tools.select.title, icon: <HugeiconsIcon icon={Cursor01Icon} /> },
+          { value: 'crop', label: tools.crop.title, icon: <HugeiconsIcon icon={CropIcon} /> },
+          { value: 'text', label: tools.text.title, icon: <HugeiconsIcon icon={TextIcon} /> },
+          { value: 'layers', label: tools.layers.title, icon: <HugeiconsIcon icon={Layers01Icon} /> },
+        ]}
+      />
+      <div className="w-44 rounded-2xl bg-black/[0.04] p-4 dark:bg-white/[0.06]">
+        <p className="text-sm font-semibold text-neutral-900 dark:text-white">{title}</p>
+        <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">{hint}</p>
+      </div>
+    </div>
+  )
+}
+```
+
+`orientation="vertical"` stacks the segments and turns the lens to drag up and down (`ArrowUp` / `ArrowDown` move between them). `GlassLens` also follows `aria-orientation="vertical"` or a vertical column of options on its own.
+
 When the selection changes, the highlight leaves its option, becomes clear glass that bends the labels it passes, and settles as a flat pill again. Press and hold, and the glass opens where the press lands: on the selected option the lens opens in place; on another, glass grows out of the press while the highlight fades, and settles there when you let go. Drag it and release to choose.
 
 ## Your own markup
@@ -709,56 +762,6 @@ Already have tabs (Radix Tabs, your own radio group)? Put the lens on them with 
 - Hide the highlight while the lens moves: `[[data-glass-moving]_&]:opacity-0`.
 - Under the lens a label reads in the selected colour, cut to the shape of the glass; give the selected label its unselected colour while the lens is away from it with `[[data-glass-traveling]_&]:…`, and leave colour transitions off the labels.
 
-### A billing switch with GlassLens
-
-```tsx
-import NumberFlow from '@number-flow/react'
-import { useState } from 'react'
-
-import { GlassLens } from '@/components/liquid-glass'
-
-const plans = {
-  Monthly: { price: 12, note: 'per month, cancel any time' },
-  Yearly: { price: 96, note: 'per year, four months free' },
-}
-type Plan = keyof typeof plans
-const usd = { style: 'currency', currency: 'USD', maximumFractionDigits: 0 } as const
-
-// Your own segmented control: role="radio" options and a `data-glass-highlight` pill.
-// The price rolls to its new value with NumberFlow (`@number-flow/react`).
-export default function Demo() {
-  const [plan, setPlan] = useState<Plan>('Yearly')
-  return (
-    <div className="flex flex-col items-center gap-8">
-      <div className="text-center">
-        <p className="text-6xl font-semibold tracking-tight text-neutral-900 tabular-nums dark:text-white">
-          <NumberFlow value={plans[plan].price} locales="en-US" format={usd} />
-        </p>
-        <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{plans[plan].note}</p>
-      </div>
-      <div role="radiogroup" aria-label="Billing" className="relative isolate inline-flex gap-1 rounded-2xl bg-neutral-900 p-1.5">
-        <GlassLens value={plan} />
-        {(Object.keys(plans) as Plan[]).map((p) => (
-          <button
-            key={p}
-            type="button"
-            role="radio"
-            aria-checked={p === plan}
-            onClick={() => setPlan(p)}
-            className={`relative h-11 cursor-pointer rounded-xl px-7 text-[15px] font-semibold ${
-              p === plan ? 'text-neutral-900 [[data-glass-traveling]_&]:text-white/60' : 'text-white/60'
-            }`}
-          >
-            {p === plan && <span data-glass-highlight className="absolute inset-0 rounded-xl bg-white [[data-glass-moving]_&]:opacity-0" />}
-            <span className="relative z-20">{p}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-```
-
 ## API reference
 
 | Prop | Type | Default | Description |
@@ -769,8 +772,10 @@ export default function Demo() {
 | `aria-label` | `string` | — | Required: names the group for screen readers. |
 | `name` | `string` | — | Submits the selected value under this name with the form around it. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Segment height 28, 32 or 40 px. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Side by side or stacked. |
 | `highlightClassName` | `string` | `'bg-white dark:bg-neutral-700'` | Classes of the resting pill; its background is the lens colour. |
 | `GlassLens value` | `string \| number \| null` | — | Your own markup: the selected value; any change moves the lens. |
+| `GlassLens orientation` | `'horizontal' \| 'vertical'` | — | Drag axis. Omit to follow `aria-orientation` or the options' layout. |
 | `GlassLens disabled` | `boolean` | `false` | No lens; the highlight simply jumps. |
 
 ## Accessibility
@@ -818,7 +823,7 @@ export default function Demo() {
 - Several on one screen: the motion competes.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/badge.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/badge.json
 ```
 
 ## Usage
@@ -1144,7 +1149,7 @@ export default function Demo() {
 - Consequences people must read first: use a dialog.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/slide-to-confirm.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slide-to-confirm.json
 ```
 
 ## Usage
@@ -1286,8 +1291,8 @@ function useToday() {
 export default function Demo() {
   const today = useToday()
   const events = [
-    { title: 'Visit my GitHub', note: 'github.com/bilalgursen', href: 'https://github.com/bilalgursen', colour: '#0a84ff' },
-    { title: 'Star liquid-glass', note: 'Leave a star on the repo', href: 'https://github.com/bilalgursen/liquid-glass', colour: '#ff6b3d' },
+    { title: 'Design review', note: '10:00 · Studio', colour: '#0a84ff' },
+    { title: 'Team standup', note: '14:30 · Room 4', colour: '#ff6b3d' },
   ]
   return (
     // Where the two cards do not fit side by side (a phone), only the first one shows, centred on the two rows.
@@ -1320,14 +1325,12 @@ export default function Demo() {
         </div>
         <ul className="flex flex-col gap-2">
           {events.map((e) => (
-            <li key={e.title}>
-              <a href={e.href} target="_blank" rel="noreferrer" className="flex items-stretch gap-2.5 rounded-sm">
-                <span className="w-1 shrink-0 rounded-full" style={{ background: e.colour }} />
-                <span>
-                  <span className="block text-[13px] leading-tight font-semibold">{e.title}</span>
-                  <span className="block text-[11px] font-medium opacity-60">{e.note}</span>
-                </span>
-              </a>
+            <li key={e.title} className="flex items-stretch gap-2.5">
+              <span className="w-1 shrink-0 rounded-full" style={{ background: e.colour }} />
+              <span>
+                <span className="block text-[13px] leading-tight font-semibold">{e.title}</span>
+                <span className="block text-[11px] font-medium opacity-60">{e.note}</span>
+              </span>
             </li>
           ))}
         </ul>
@@ -1349,7 +1352,7 @@ export default function Demo() {
 - One clickable action: use GlassButton.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/card.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/card.json
 ```
 
 ## Usage
@@ -1530,7 +1533,7 @@ export default function Demo() {
 - Confirming one action: that is Slide to Confirm.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/slider.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/slider.json
 ```
 
 > Slider, Switch and Checkbox are drawn by their own renderer, in plain WebGL2 with no graphics library, and take their behaviour (keyboard, the label, the input a form reads) from UI SDK: `@ui-sdk/core` and `@ui-sdk/react`. The install command adds both; UI SDK is in beta, so it is added at the exact version this was built on.
@@ -1584,6 +1587,7 @@ export default function Demo() {
 | `color` | `string` | `'#3291FF'` | The filled part of the track: a hex, `rgb()` or named colour, not a CSS variable. |
 | `theme` | `'light' \| 'dark'` | — | Overrides the page theme for this slider. |
 | `restFrost` | `number` | `1` | The thumb at rest: 1 = a white pill, 0 = clear glass. Held, it is always clear glass. |
+| `lensScale` | `number` | `1` | Size of the lens while held: 1 is the full lens, down to 0.57, where it is no taller than the thumb at rest. Its optics shrink with it. |
 | `refraction` | `number` | `37` | How far the lens bends what lies beneath. |
 | `dispersion / rimIntensity / magnification` | `number` | `0.12 / 0.55 / 0` | Colour fringing, rim light and zoom of the lens. |
 | `motionStretch / motionSmoothing` | `number` | `3 / 30` | Squash and stretch with speed; how tightly the glass follows. |
@@ -1622,7 +1626,7 @@ export default function Demo() {
 - More than two states: use Tabs.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/switch.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/switch.json
 ```
 
 ## Usage
@@ -1715,7 +1719,7 @@ export default function Demo() {
 - One choice out of several: use Tabs.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/checkbox.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/checkbox.json
 ```
 
 ## Usage
@@ -1836,7 +1840,7 @@ export default function Demo() {
 - Several of these on one screen: one stretching list is a moment, a form full of them is noise.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/select.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/select.json
 ```
 
 > The behaviour (keyboard, typeahead, focus, positioning, ARIA) comes from UI SDK, so Select needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -2025,7 +2029,7 @@ export default function Demo() {
 - Unrelated actions: one body says they belong together.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/button-group.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/button-group.json
 ```
 
 > The group is a toolbar, and its behaviour (one tab stop, the arrow keys between its items, disabled items that stay reachable, ARIA) comes from UI SDK, so Button Group needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -2292,7 +2296,7 @@ export default function Demo() {
 - Several of these on one screen: one stretching list is a moment, many are noise.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/dropdown-menu.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dropdown-menu.json
 ```
 
 > The behaviour (keyboard, typeahead, focus, positioning, ARIA) comes from UI SDK, so Dropdown Menu needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -2612,7 +2616,7 @@ export default function Demo() {
 - A hint shown on hover: the button is hidden while the popover is out, so it must be pressed.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/popover.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/popover.json
 ```
 
 > The behaviour (the top layer, positioning, focus, Escape, the outside press, ARIA) comes from UI SDK, so Popover needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -2789,7 +2793,7 @@ export default function Demo() {
 - A short form or a note about one control: use Popover.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/menu.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/menu.json
 ```
 
 > The behaviour (keyboard, typeahead, focus, submenus, positioning, ARIA) comes from UI SDK, so Menu needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -3242,7 +3246,7 @@ export default function Demo() {
 - Filtering one list of one kind of thing: a plain input does it. The layers are the point here.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/search.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/search.json
 ```
 
 > The behaviour (the list, the highlight and arrow keys, Enter, the announcements, ARIA) comes from UI SDK's Command, so Search needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -3359,10 +3363,11 @@ const fade = (col: number, row: number) => {
 }
 
 // Press Subscribe with the field empty, or with "hollis": the Field shakes and the message rises
-// in under it, then goes up and out two seconds later. Type an address: the clear button pinches
-// off the field's end as a droplet; press it and the droplet melts back in.
+// in under it, then goes up and out two seconds later. The field has no clear button here
+// (`clearable={false}`): Subscribe beside it is the one thing to press.
 // On a phone the button goes under the field, in the middle and as wide as its word, and moves
 // down out of the message's way while it shows (`onShownChange`); the glass is told it moves (`followGlass`).
+// The button is tinted glass in Apple's system blue, the one colour on the page.
 // Behind it, only the Press demo's fine grid on the page's own colour, centred on the field (it
 // stays still while the Field shakes): plain DOM, every cell draws its own top and left line,
 // fainter towards the edge.
@@ -3389,7 +3394,7 @@ export default function Demo() {
   }, [room])
   return (
     <div className="relative isolate flex h-[24rem] w-full max-w-xl items-center justify-center">
-      {/* The field and its button on one row, the same height (one under the other on a phone). The
+      {/* The field and its button on one row, the same height (both `lg`, 48 px) (one under the other on a phone). The
           label above the field and the message below it are placed off its edges, so the row is
           laid out by the two alone. */}
       <form
@@ -3405,11 +3410,12 @@ export default function Demo() {
           <Field name="email" className="relative">
             <FieldLabel className="absolute bottom-full mb-2 px-4 text-sm font-medium text-neutral-900 dark:text-white">Email</FieldLabel>
             <GlassInput
+              size="lg"
               type="email"
               required
               autoComplete="email"
               placeholder="you@example.com"
-              clearLabel="Clear email"
+              clearable={false}
               start={<HugeiconsIcon icon={Mail01Icon} />}
               onValueChange={() => setSubscribed('')}
               className="w-full"
@@ -3430,7 +3436,7 @@ export default function Demo() {
           ref={slot}
           className={`max-sm:self-center transition-transform duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none ${room ? 'max-sm:translate-y-11' : ''}`}
         >
-          <GlassButton type="submit">
+          <GlassButton type="submit" size="lg" material="tinted" className="bg-[#007AFF] text-white dark:bg-[#0A84FF]">
             {subscribed ? 'Subscribed' : 'Subscribe'}
           </GlassButton>
         </div>
@@ -3453,7 +3459,7 @@ export default function Demo() {
 - Long text over several lines: a textarea.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/input.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/input.json
 ```
 
 > The behaviour (the native field, the form it is in, UI SDK's Field and its label and errors, and the reason each change is made) comes from UI SDK's Input, so Input needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -3475,7 +3481,7 @@ import { GlassInput, GlassInputError } from '@/components/liquid-glass/glass-inp
 </form>
 ```
 
-Empty, the field is one body of glass. Type, and its clear button pinches off the field's end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Button's: clear and as full of light as a GlassButton beside it, so a field and its button are one material. It is clear, so it needs something behind it to bend.
+Empty, the field is one body of glass. Type, and its clear button pinches off the field's end as a droplet, the body pulling back to make room, and its cross comes in out of a blur once the droplet is out. Press it and the text goes, the caret stays in the field, and the droplet melts back in. The field is a surface: it holds still under the pointer, a press lights it where it lands, and placing the caret melts nothing. Its glass is Search's field glass, frosted, with a hairline of dark on its very edge and Card's shadow, so a field and a search field side by side are one material. It is clear, so it needs something behind it to bend.
 
 ## Validation
 
@@ -3494,8 +3500,8 @@ Submit a form with a value that fails its check (`required`, `type="email"`, `pa
 | `value / defaultValue / onValueChange` | `UI SDK Input` | — | As on UI SDK's Input: the value, for a controlled field, or the one it starts with; and the change, with its reason (`input-change`, `clear-press`, `reset`, `imperative`). `details.cancel()` keeps the text as it was. |
 | `controller` | `InputController` | — | From `createInputController()` of `@ui-sdk/react/input`: reads, writes, clears and focuses the field from anywhere. |
 | `material` | `'clear' \| 'tinted'` | `'clear'` | Clear glass frosts and bends what is behind; tinted takes the colour of your own `bg-*` class. |
-| `tint` | `number` | `0.6` | Clear glass: how much tint covers the backdrop (0–1), as on Button. |
-| `blur` | `number` | `0` | Clear glass: how much the backdrop is frosted, in px; 0 leaves it clear, as on Button. |
+| `tint` | `number` | `0.74` | Clear glass: how much tint covers the backdrop (0–1). |
+| `blur` | `number` | `3.5` | Clear glass: how much the backdrop is frosted, in px. |
 | `className` | `string` | — | On the glass: its width (18rem by default) and, for tinted glass, its `bg-*`. |
 | `inputClassName` | `string` | — | On the native input inside. |
 | `GlassInputError match` | `ValidityKey \| boolean` | — | When the message shows, as on UI SDK's FieldError: a validity flag (`'valueMissing'`, `'typeMismatch'`…), `true` for an error of your own, or left out for any problem. |
@@ -3596,7 +3602,7 @@ export default function Demo() {
 - Asking before something common that can be undone (moving a file to the trash), or anything as the page loads: ask only before what cannot be taken back.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/dialog.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/dialog.json
 ```
 
 > The behaviour (the top layer, the inert page, the focus trap, Escape, the outside press, forms, ARIA) comes from UI SDK, so Dialog needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -4038,7 +4044,7 @@ export default function Demo() {
 - Content everyone needs to read: do not hide it behind a press.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/accordion.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/accordion.json
 ```
 
 > The behaviour (which items are open, the keyboard, the headings, ARIA, find in page) comes from UI SDK, so Accordion needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -4292,7 +4298,7 @@ export default function Demo() {
 - Every row checked or every key typed: the page leaning in marks a moment, and a moment that repeats is noise. Keep such toasts rare, or give the toaster `gather={false}`.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/toast.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/toast.json
 ```
 
 > The behaviour (the queue and its timers, the top layer, the stack's measures, the swipe, F6 and Escape, the announcements to screen readers) comes from UI SDK, so Toast needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
@@ -4542,6 +4548,127 @@ page?.end()
 
 Source: https://liquidglass.onemorethink.dev/docs/toast
 
+# GlassDateReel
+
+> A date and time picker of wheels that turn like a drum. Flick one and it glides on and lands on an entry; drag one past its end and it stretches and comes back. Every wheel is a segment of UI SDK's Date Input, so the keyboard, typing and the form work as in any date field.
+
+```tsx
+import { createDateInputController } from '@ui-sdk/react/date-input'
+import { useId, useState } from 'react'
+
+import { GlassButton } from '@/components/liquid-glass/glass-button'
+import { GlassDateReel } from '@/components/liquid-glass/glass-date-reel'
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+
+/** Tomorrow at nine, and the next Monday at nine. */
+const at = (days: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  d.setHours(9, 0, 0, 0)
+  return iso(d)
+}
+const lang = () => document.documentElement.lang || undefined
+const nextMonday = () => (8 - new Date().getDay()) % 7 || 7
+
+/** Words in the page's language (its `lang`), chosen by CSS so the first paint is already right. */
+const Say = ({ en, tr }: { en: string; tr: string }) => (
+  <>
+    <span className="[&:lang(tr)]:hidden">{en}</span>
+    <span className="hidden [&:lang(tr)]:inline">{tr}</span>
+  </>
+)
+
+// Flick a reel: it glides on and lands on an entry. Drag the year past its end and it stretches
+// back. The buttons set the value through UI SDK's controller and the reels turn to it, one after
+// another; the orange and the green are tinted glass, the middle one clear. The band across the
+// reels is a flat fill, not glass, and nothing is drawn behind them. The reels, the buttons and the
+// line under them speak the page's language.
+export default function Demo() {
+  const label = useId()
+  const [send] = useState(createDateInputController)
+  const [value, setValue] = useState<string | null>(null)
+  // Set once a reel has come to rest, so only in the browser.
+  const when = value ? new Date(value) : null
+  return (
+    <div className="flex h-[26rem] w-full max-w-xl flex-col items-center justify-center gap-5">
+      <span id={label} className="sr-only">
+        <Say en="Send at" tr="Gönderim zamanı" />
+      </span>
+      <GlassDateReel aria-labelledby={label} controller={send} defaultValue={at(1)} minuteStep={5} onValueChange={setValue} />
+      <div className="flex flex-wrap justify-center gap-2">
+        <GlassButton size="sm" material="tinted" className="bg-orange-500 text-white" onClick={() => send.setValue(at(0).slice(0, 11) + pad(Math.min(23, new Date().getHours() + 1)) + ':00')}>
+          <Say en="In an hour" tr="Bir saat sonra" />
+        </GlassButton>
+        <GlassButton size="sm" onClick={() => send.setValue(at(1))}>
+          <Say en="Tomorrow, 9:00" tr="Yarın, 09:00" />
+        </GlassButton>
+        <GlassButton size="sm" material="tinted" className="bg-purple-600 text-white" onClick={() => send.setValue(at(nextMonday()))}>
+          <Say en="Monday, 9:00" tr="Pazartesi, 09:00" />
+        </GlassButton>
+      </div>
+      <p aria-live="polite" className="h-5 text-sm text-neutral-500 tabular-nums dark:text-neutral-400">
+        {when ? when.toLocaleString(lang(), { weekday: 'long', month: 'long', day: 'numeric', hour: lang() === 'tr' ? '2-digit' : 'numeric', minute: '2-digit' }) : ''}
+      </p>
+    </div>
+  )
+}
+```
+
+**Use it for**
+
+- A time that is near and roughly known: sending later, a reminder, a booking in the next weeks.
+- A time alone (`mode="time"`), with a minute step that matches what can be booked (`minuteStep`).
+- A touch screen, where turning a wheel is quicker than typing digits.
+
+**Not for**
+
+- A date people know by heart (a birthday) or one far off: typing it is quicker. Use UI SDK's Date Input.
+- Choosing a day by where it falls in the week or month: a calendar shows that, a wheel does not.
+
+```bash
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/date-reel.json
+```
+
+> The behaviour (the segments in the locale's order, the arrow keys, typing digits, AM and PM, min and max, unavailable dates, the hidden input the form submits, the Field it is in) comes from UI SDK's Date Input (Time Input with `mode="time"`), so Date Reel needs `@ui-sdk/core` and `@ui-sdk/react`. The install command adds them at the exact version this was built on: UI SDK is in beta and its API may still change.
+
+## Usage
+
+```tsx
+import { GlassDateReel } from '@/components/liquid-glass/glass-date-reel'
+
+<GlassDateReel aria-label="Send at" defaultValue="2026-12-10T09:00" minuteStep={5} onValueChange={(value) => schedule(value)} />
+```
+
+The value is UI SDK's: an ISO string, `"2026-12-10T09:00"` (`"2026-12-10"` with `mode="date"`, `"09:00"` with `mode="time"`), and `onValueChange` runs once a wheel has come to rest, not while it turns. The month, the day, the hour and the minute go round; the year ends. The clock is the page language's: 24 hours in Turkish, with no AM/PM wheel; in a 12 hour language (English) that wheel ends too. A tap on an entry above or below the band turns it in, and the mouse wheel turns a wheel too. To set the value from elsewhere (a button for tomorrow at nine), pass UI SDK's controller (`createDateInputController()`): the wheels turn to it one after another.
+
+The motion was measured frame by frame on Arc UI's Date reel and rebuilt on the kit's own code (`DATE_REEL`): a row turns the drum 20° and narrows as it turns away, under the finger the drum's face moves with it, a flick slows by friction and is reshaped a little so that it lands on an entry exactly, and a wheel let go settles on a spring that does not bounce. The band across the wheels is a flat fill, not glass, and a sharp copy of the wheels above it shows what it holds.
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `mode` | `'datetime' \| 'date' \| 'time'` | `'datetime'` | Which wheels: the date and the time, the date alone, or the time alone (on UI SDK's Time Input). |
+| `value / defaultValue / onValueChange` | `string \| null` | — | As on UI SDK's Date Input, with the reason for each change. Left out, the wheels start at now. |
+| `min / max` | `string` | — | The earliest and latest value (ISO); outside them the value is invalid and the text on the band turns red. They also bound the year wheel (100 years back and 20 ahead by default). |
+| `minuteStep` | `1 \| 5 \| 10 \| 15 \| 30` | `1` | Minutes between two entries of the minute wheel. The arrow keys go from entry to entry, and a typed minute between two is taken to the nearer one. |
+| `hourCycle` | `12 \| 24` | — | A 12 or 24 hour clock. Defaults to the locale's: 12 in American English, 24 in Turkish. |
+| `locale` | `string` | — | The order of the wheels, the month names and the clock (AM/PM only where the language uses a 12 hour clock). Defaults to the page's language. |
+| `unavailable` | `DateMatchers` | — | Dates that can't be chosen, as in UI SDK's Calendar. |
+| `intro` | `boolean` | `true` | The wheels turn in one after another the first time the picker is seen. |
+| `controller` | `DateInputController` | — | UI SDK's controller, to set, clear or focus it from elsewhere: the wheels turn to a value set this way. |
+| `name / form / required / disabled / readOnly` | `UI SDK Date Input` | — | As on UI SDK's Date Input: the form submits the ISO value under `name`. |
+
+## Accessibility
+
+- It is UI SDK's group of spinbuttons, named by its Field's label or `aria-label`: each wheel is the input of its segment, named by its unit and read with its value.
+- Tab moves from wheel to wheel; the arrow keys, Page Up and Page Down, Home and End and digits change the focused one, and the wheel turns to what they set.
+- On a phone a press turns the wheel and brings up no keyboard.
+- With reduced motion the wheels go to their entry at once and only fade in.
+
+Source: https://liquidglass.onemorethink.dev/docs/date-reel
+
 # sweepPage
 
 > A page that turns behind a wave of colour: the page leans in towards where the wave will come from while the work runs and is struck further in when it is done, a wave crosses the screen, bending and blurring the page as it passes and leaving its colour on the edges, and the next page is there behind it. You choose where it comes from and what it is coloured with.
@@ -4642,7 +4769,7 @@ export default function Demo() {
 - News nobody asked for: that is Toast. Its page leans in the same way, and stays the same page.
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/sweep.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/sweep.json
 ```
 
 > Sweep needs no package and is not a React component: it is a function you call. The turn is a view transition (the View Transitions API), and the wave and the lean are drawn with WebGL. Where one of them is missing, or with reduced motion on, `sweepPage` plays nothing and returns `false`: turn the page yourself, as the examples do. It brings its own CSS, added to the page on the first sweep.

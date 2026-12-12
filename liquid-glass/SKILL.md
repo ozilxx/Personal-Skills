@@ -1,6 +1,6 @@
 ---
 name: liquid-glass
-description: Adds liquid glass UI to a React app with Liquid Glass UI (bilalgursen/liquid-glass). Copy-paste components drawn in WebGL2, one verb each, installed as the real files instead of re-implemented. Use when the user asks for liquid glass, glassmorphism with real refraction, Apple-style glass, glass buttons, cards or widgets, glass tabs, sliders, switches, toggles or checkboxes, glass selects, menus, popovers, dialogs, modals, accordions or search fields, gooey or droplet buttons, slide to confirm / slide to pay / slide to unlock, a whole screen built from glass controls, or mentions Liquid Glass UI.
+description: Adds liquid glass UI with the real Liquid Glass UI kit (bilalgursen/liquid-glass, bundled here) - WebGL2 components, one verb each, installed verbatim instead of re-implemented - to a React app, or builds a standalone glass screen into one self-contained HTML page. Use when the user asks for liquid glass, glassmorphism with real refraction, Apple-style glass, the liquidglass.onemorethink.dev look, glass buttons, cards, tabs, sliders, switches, checkboxes, selects, menus, popovers, dialogs, accordions, inputs, search fields, date reels, toasts, droplet action buttons or slide to confirm, a whole screen built from glass controls, or mentions Liquid Glass UI. Not for UI requests that do not ask for glass.
 ---
 
 # Liquid Glass UI
@@ -13,10 +13,44 @@ Writing a shader, restyling the glass or changing how a component moves is not t
 
 ## Hard rules
 
-1. **Install, never re-implement.** Use the shadcn command below, or copy the files from https://github.com/bilalgursen/liquid-glass/tree/main/src/components byte for byte. Do not write your own shader, port the engine to another library, "simplify" it or translate identifiers.
+1. **Install, never re-implement.** Use the shadcn command below, or copy the files byte for byte from this skill's `assets/components/liquid-glass/` (offline) or from https://github.com/bilalgursen/liquid-glass/tree/main/src/components/liquid-glass (latest). Do not write your own shader, port the engine to another library, "simplify" it or translate identifiers.
 2. **Do not edit files in `components/liquid-glass/`.** Customise only through documented props, `className` (`bg-*`, `text-*`, sizes, position) and the `--glass-tint` CSS variable.
-3. **Copy the examples as they are.** The code in `references/components.md` is the exact source of each live demo.
+3. **Copy how the examples call a component, not what they say.** The code in `references/components.md` is the exact source of each live demo: keep its imports, props and composition. Its headings, labels, sample data and links are placeholders: write the user's own, and never carry a demo's URL into their app.
 4. **Check the stack first.** React 19, Tailwind CSS v4 and an `@/` import alias to the source folder. The files already start with `"use client"`.
+
+## A standalone screen (no React project to install into)
+
+When the user wants a glass screen, dashboard or prototype to look at or share, and there is no React repo to install into, build the real kit into one self-contained HTML page. **Never** fake it with CSS `backdrop-filter`, a blur, or a shader of your own.
+
+The kit is bundled with this skill, verbatim: `assets/components/liquid-glass/` (38 files) and `assets/styles.css` (the site's light/dark tokens, type scale and fonts). Use these files. Go to GitHub only when the user asks for the latest version (`--update` below).
+
+1. **Write the screen** as one `App.tsx` with a default export, plus any sibling files it imports. Follow every rule in this file and in `references/layout.md`. Import the kit exactly as documented (`@/components/liquid-glass` or `@/components/liquid-glass/<file>`), and use Hugeicons for icons.
+2. **Build it:**
+   ```bash
+   bash <skill-dir>/scripts/build-standalone.sh path/to/App.tsx out/screen.html [--theme dark] [--update]
+   ```
+   The script copies the bundled kit verbatim into a React 19 + Tailwind v4 + Vite project and installs the pinned UI SDK beta. It bundles Geist, Geist Mono and Cal Sans, and writes one HTML file of about 0.7 MB. The first run installs packages (about a minute); later runs reuse them.
+3. **Use the site's look.** The page loads `styles.css`, so the Tailwind classes `bg-background`, `bg-stage`, `bg-surface`, `border-border`, `text-foreground`, `text-muted-foreground`, `bg-brand`, `font-display` and `text-ui` / `text-body` follow the site. `--theme dark` sets `data-theme="dark"` on `<html>`. Give clear glass vivid gradients, photos or layered colour to bend. Over a flat panel, use `material="tinted"` with a `bg-*` class (`bg-neutral-900 text-white`, `bg-sky-500 text-white`).
+4. **Deliver it.** Publish the HTML as an artifact when that tool exists; otherwise send the file. Look at it before you hand it over, as the layout rules ask.
+
+## Match the site's samples
+
+The kit renders the same everywhere. A screen looks "off" because of what surrounds the glass, not because of the glass. `assets/demos/` holds the source of all 54 live samples on the site, verbatim. Before you design a screen, open the 2 or 3 samples closest to it and copy their backdrop, type and colours, not just their props. To check the result, build a sample on its own: wrap it in `<div className="relative flex min-h-[340px] items-center justify-center bg-stage p-12">` (the site's stage) and compare.
+
+The site's look, as the samples set it:
+
+- **Light by default.** `bg-background` page, `bg-stage` (`#ececee`) behind demos, `bg-surface` panels with `border-border` hairlines. Use dark only when it is asked for.
+- **Backdrops are flat and hard-edged.** Glass needs a backdrop like the ones the site uses:
+  - a fine grid that fades from the centre (`glass-button-clear`, `glass-select-basic`);
+  - rows of coloured pills that slide behind `live` cards (`glass-card-basic`);
+  - a "wallpaper" of diagonal colour bands with hard-edged discs (`glass-card-widgets`);
+  - grey placeholder blocks (`glass-tabs-icons`).
+
+  Never blurred glows, mesh or radial gradients, or neon on a dark background: they make the kit look like generic glassmorphism.
+- **Apple system colours only.** Blue `#0a84ff`, indigo `#5e5ce6`, purple `#bf5af2`, pink `#ff375f`, orange `#ff9f0a`, yellow `#ffd60a` and green `#30d158`. The tinted main action is `bg-[#0a6cff] text-white`; other tinted buttons use black, red or green. Everything else is white glass.
+- **Widget type, small and tight.** Labels are `text-[11px]`–`[13px] font-semibold`, secondary text `opacity-60`, and captions `uppercase tracking-wide`. Big numbers are `font-light tracking-[-0.04em] tabular-nums` (`text-[30px]`–`[44px]`). Use plain `font-semibold` titles around `15`–`17px`, and keep `font-display` for page titles only.
+- **Cards are widgets,** not panels: `size-44` / `aspect-square` / `col-span-2`, `p-3.5`–`p-5`, with a ring, a bar or one number. Set no text colour on clear glass; it picks its own.
+- **Lots of air.** One composition per stage, centred, with plain markup around it.
 
 ## Pick by the verb
 
@@ -39,17 +73,21 @@ One need, one component. They never overlap.
 | Unfold | A little more about one control, or a few choices for it, out of the button itself | `GlassPopover` | `popover` |
 | Grow | A full menu on any side: checkable options, one choice among a few, groups, shortcuts, submenus | `GlassMenu` | `menu` |
 | Find | One field that searches several kinds of things, from sources that answer at different speeds | `GlassSearch` | `search` |
+| Type | Short text in a form (a name, an email address, a code), with a clear button and a message when the value fails its check | `GlassInput` | `input` |
 | Rise | A task the whole page waits for: a short form, a rename, a question before something is deleted | `GlassDialog` | `dialog` |
 | Expand | A short list looked at one item at a time (pills that open into cards), or questions and answers (`variant="tiles"`) | `GlassAccordion` | `accordion` |
 | Arrive | News that asks nothing, or offers one way back (saved, sent, Undo), and the outcome of something that took a moment | `GlassToaster` | `toast` |
+| Spin | A date or a time that is near and roughly known (send later, a reminder, a booking in the next weeks), on wheels | `GlassDateReel` | `date-reel` |
 | Turn | The one step that changes the whole screen (sign in, pay, open the product): the page turns behind a band of colour | `sweepPage` | `sweep` |
 | — | All of them, the controls included | — | `liquid-glass` |
 
 ## Install
 
 ```bash
-npx shadcn@latest add https://liquidglass.onemorethink.dev/r/<item>.json
+npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/<item>.json
 ```
+
+Keep the CLI's version as written here, never `@latest`.
 
 Everything except `GlassActionButton`, `GlassBadge`, `GlassSlideToConfirm` and `GlassCard` takes its behaviour from UI SDK and needs `@ui-sdk/core` and `@ui-sdk/react`. UI SDK is in beta: keep the exact versions the install adds. Those four have no npm dependencies.
 
@@ -73,9 +111,11 @@ The index (`@/components/liquid-glass`) exports `GlassButton`, `GlassActionButto
 | `GlassPopover` | `glass-popover` | `GlassPopoverTrigger`, `GlassPopoverContent` (`over`, `align`), `GlassPopoverTitle`, `GlassPopoverDescription`, `GlassPopoverClose` (`variant="solid"`, `onClick`) |
 | `GlassMenu` | `glass-menu` | `GlassMenuTrigger`, `GlassMenuContent` (`side`, `align`), `GlassMenuItem` (`onSelect`, `destructive`, `shortcut`), `GlassMenuCheckboxItem` (`value`, `checked`, `onCheckedChange`), `GlassMenuRadioGroup` + `GlassMenuRadioItem`, `GlassMenuGroup` + `GlassMenuLabel`, `GlassMenuShortcut`, `GlassMenuSeparator`, `GlassMenuSub` + `GlassMenuSubTrigger` + `GlassMenuSubContent` |
 | `GlassSearch` | `glass-search` | `label`, `layers` (`{ value, label, icon, items?, search? }[]`), `onAction(item, layer)`, `placeholder`, `layersAfter` |
+| `GlassInput` | `glass-input` | UI SDK's `Field` and `FieldLabel` around it; `size`, `start`, `end`, `clearable`, `clearLabel`, `shake`, `value` / `defaultValue` / `onValueChange`, `controller`, `material`; `GlassInputError` (`match`, `hideAfter`, `onShownChange`) right after it, one per message |
 | `GlassDialog` | `glass-dialog` | `GlassDialogTrigger` (a `GlassButton`; `asChild`), `GlassDialogContent` (`dim`, `inline`), `GlassDialogIcon`, `GlassDialogTitle`, `GlassDialogDescription`, `GlassDialogFooter` (`stack`), `GlassDialogClose` (`variant="solid"` or `"destructive"`, `value`, `onClick`, `type="submit"`); `alert`, `createDialogController()`, `createAlertDialogController()`, `createConfirm()` |
 | `GlassAccordion` | `glass-accordion` | `GlassAccordionList`, `GlassAccordionItem` (`value`), `GlassAccordionTrigger`, `GlassAccordionContent`, `GlassAccordionPrevious`, `GlassAccordionNext`, `GlassAccordionClose`; `variant`, `defaultValue` / `value` (lists), `multiple`, `collapsible`, `hiddenUntilFound` |
 | `GlassToaster` | `glass-toast` | `GlassToaster` once near the root (`side`, `align`, `maxVisible`, `gather`, `title`, `labels`, `expanded`, `toaster`), then `toast()`, `toast.success` / `.info` / `.warning` / `.error` / `.loading`, `toast.promise()`, `toast.update()`, `toast.dismiss()`; `createToaster()`; for a toast of your own: `GlassToast` (`icon`), `GlassToastTitle`, `GlassToastDescription`, `GlassToastAction`, `GlassToastClose` |
+| `GlassDateReel` | `glass-date-reel` | `mode` (`datetime`, `date`, `time`), `value` / `defaultValue` / `onValueChange` (ISO strings), `min`, `max`, `minuteStep`, `hourCycle`, `locale`, `unavailable`, `controller`, `name`; a Field's label or `aria-label` names it |
 | `sweepPage` | `glass-sweep` | A function: `sweepPage({ ...sweepFrom(control), work, change })` returns `false` when nothing can play (then call `change` yourself); `from` (`top`, `bottom`, `left`, `right`, `center`), `colors` (four hex from the back of the band's wake to its front: deep, vivid, light, pale; or `null`, the kit's palette); `pullPage(slider)` before a Slide to Confirm's sweep; defaults on `SWEEP` |
 
 Every prop, with its default, is in `references/components.md`.
@@ -260,6 +300,9 @@ Look for each of these in what you wrote.
 
 ## Reference
 
+- `assets/components/liquid-glass/`, `assets/styles.css`: the kit and the site's theme, verbatim from GitHub. Never edit them.
+- `assets/demos/`: the source of every live sample on the site, verbatim. These are the visual reference for "the site's look".
+- `scripts/build-standalone.sh`: builds a standalone screen into one HTML file.
 - `references/layout.md` — building a whole screen: the rules above with their recipes, a toolbar done well and done badly, and an editor shell.
-- `references/components.md` — every component page: live example source, props table.
+- `references/components.md` — every component page: live example source (how to call each component; its copy is placeholder), props table.
 - Turkish docs: https://liquidglass.onemorethink.dev/tr/docs
