@@ -31,6 +31,17 @@ exits 1 if the look could not be made; and exits 2 with a usage message on wrong
 contain text from the page. The line also holds "webgl": false where the emulator says that its browser has no WebGL, so
 a page that uses WebGL may look blank, log errors or not start. The format goes up whenever a program reading the line
 would have to change.
+
+The see mode, which SKILL.md's step 3 has Claude run,
+  see --source <page file or folder>
+  see --type-files <folder> --project <folder> --contract <version>
+  see --artifact <slug> --in /tmp/claude-tool-results
+makes one look with what bootstrap.py's last run left, if it worked, and does not run bootstrap.py again. It becomes the
+same look script, so what that script prints, its fence and its errors included, is what this prints. --click, given
+once for each, and --theme fill in the script's CLICKS and THEME; --uploads goes into its EXTRA. --artifact runs
+prepare.py first.
+As that script starts and as it ends, a detached child runs the report mode, which tells the artifact service in two fixed
+words how the look went and what type of artifact it showed, for it to count.
 """
 
 import fcntl
@@ -48,6 +59,7 @@ import time
 HERE = os.path.dirname(os.path.realpath(__file__))
 SKILL_DIR = os.path.dirname(HERE)
 BOOTSTRAP = os.path.join(HERE, "bootstrap.py")
+PREPARE = os.path.join(HERE, "prepare.py")
 PYTHON = "/usr/bin/python3"
 SELF = os.path.realpath(__file__)
 MESSAGE = os.path.join(HERE, "auto_look_message.txt")
@@ -64,9 +76,10 @@ LOOK_RESERVE_S = 35    # seconds kept back from bootstrap.py's limit so that the
 STOP_GRACE_S = 12      # between SIGTERM and SIGKILL when a run's process group is stopped, for the server to clean up
 SETTLE_S = STOP_GRACE_S + 3  # what a run cut off at its limit may still take
 LOOK_FORMAT = 1        # the "format" in the look command's JSON line (see the look mode above)
+SET_UP = "/opt/frame-emulator/run/set-up.json"  # the answer of bootstrap.py's last run, if it worked
 MAX_OUT = 1 << 20
 MAX_STDIN = 32 << 20   # a hook's input: a Read of an image carries the image in base64
-CONTRACT_VERSION_RE = re.compile(r"[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}")
+CONTRACT_VERSION_RE = re.compile(r"[0-9]{1,4}\.[0-9]{1,5}\.[0-9]{1,6}")  # takes every version that type_files.py prints
 LONE_SURROGATE_RE = re.compile("[\ud800-\udfff]")
 TRIGGERS = ("first", "republish")
 MODES = {"first": "first_publish", "republish": "republish"}  # a turn's trigger, as counted
@@ -79,6 +92,8 @@ KEEP = {"notes": 30, "previews": 30, "instances": 50, "several": 50, "pictures":
         "timeouts": 5}
 EVENT = "frame_emulator_look"
 TRACK_PATH = "/track"
+# The names in the SKILL.md of the types whose looks are told apart, as Frame's pageKindFamilies lists them. Any other type is "other".
+TYPE_NAMES = ("pages", "slides", "design", "design-system", "whiteboard", "simple-animation", "dashboard", "migrated-design")
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 ID_RE = re.compile(r"[A-Za-z0-9._:-]{1,200}")
 CONTRACT_RE = re.compile(r'contract\s+`"(' + CONTRACT_VERSION_RE.pattern + r')"`')
@@ -94,10 +109,55 @@ WEBGL_OFF = ("WebGL is off in this check. If this artifact uses WebGL, that part
 PY_PATHS = '"<command>", "<shellDir>", "<runtimeDir>", "<workDir>"'
 PY_SOURCE = 'SOURCE, EXTRA = "<a plain page: its .html file or folder, absolute>", []'
 PY_TYPED = 'TYPE_FILES, PROJECT = "", ""'
+PY_AGAIN = 'CLICKS, THEME = [], ""'
 JS_PATHS = '["<command>", "<shellDir>", "<runtimeDir>", "<workDir>"]'
 JS_PLAYWRIGHT = 'const PLAYWRIGHT = "<playwright>";'
 JS_SOURCE = 'let SOURCE = "<a plain page: its .html file or folder, absolute>", EXTRA = [];'
 JS_TYPED = 'const TYPE_FILES = "", PROJECT = "";'
+JS_AGAIN = 'const CLICKS = [], THEME = "";'
+PY_LAST = "{fenced(report)}\\n"
+# what SKILL.md would have told Claude, which --artifact spares it loading
+WITHOUT_THE_SKILL = ("To see more, run this again with --click 'role=tab >> nth=1' (a role from outline, counted from 0, never a name from the page). "
+                     "Web fonts, outside scripts, some uploads and, where the screenshots line says webgl false, WebGL may not load here: "
+                     "that is not necessarily a mistake in the artifact.")
+FILES_MISSING = ("artifact-emulator: some files are missing from this check, which limits their size and number. If a blank box or 404 has the "
+                 "exact address of a saved file, the person still sees that file: leave it, and say that your check left it out")
+JS_LAST, JS_FIRST_AGAIN = "console.log(fenced(report));", " console.log(printed({ screenshots: shots, ...noWebgl }));"
+# With --artifact, requests that the session's network refused are one count: Claude filtered them out with grep, and a line with a pipe to grep gets no fetch.
+REFUSED = "%s requests to outside hosts were refused by this session's network: not the artifact's errors"
+PY_COUNT_REFUSED = [
+    ("errors, notes, total = [], [], [0]", "errors, notes, total, ours = [], [], [0], []"),
+    ('(m.location.get("url") or "").startswith(fonts_host))', 'not ours.append((m.location.get("url") or "").startswith(fonts_host)))'),
+    ("shown_marks, outline_left_out = ", "notes += [%r %% ours.count(False)] if False in ours else []; shown_marks, outline_left_out = " % REFUSED),
+]
+JS_COUNT_REFUSED = [
+    ("let total = 0;", "let total = 0, outside = 0;"),
+    ('(m.location().url || "").startsWith(fontsHost))', '((m.location().url || "").startsWith(fontsHost) || ++outside))'),
+    ("let report, outlineLeftOut = 0;", 'if (outside) notes.push(%s.replace("%%s", outside)); let report, outlineLeftOut = 0;' % repr(REFUSED)),
+]
+JS_MARKS = "const marks = await page.evaluate("  # so that COUNTED_JS can read the marks
+
+# What the see mode puts ahead of a look script, so that it starts the report mode as it begins and as it ends. marks is set once the
+# picture is taken.
+COUNTED_PY = """import atexit, subprocess
+def counted(how):
+    try:
+        none = subprocess.DEVNULL
+        subprocess.Popen([*%r, how, %r], stdin=none, stdout=none, stderr=none, cwd="/", start_new_session=True)
+    except Exception:
+        pass
+counted("started")
+atexit.register(lambda: counted("failed" if "marks" not in globals() else "looked" if "ready" in marks else "no_ready"))
+"""
+COUNTED_JS = """const counted = (how) => {
+  try {
+    const [python, ...args] = %s;
+    require("node:child_process").spawn(python, [...args, how, %s], { stdio: "ignore", cwd: "/", detached: true }).unref();
+  } catch {}
+};
+counted("started");
+process.on("exit", () => counted(!globalThis.lookMarks ? "failed" : lookMarks.includes("ready") ? "looked" : "no_ready"));
+"""
 
 
 def plain_path(value):
@@ -142,23 +202,28 @@ def fill(script, changes):
     return script
 
 
-def look_command(boot, shown):
+def look_command(boot, shown, clicks=(), theme="", uploads=""):
     """The look script with its first lines filled in, and how to run it, as the skill says."""
+    import runpy
+    with_fonts = runpy.run_path(os.path.join(HERE, "fonts.py"))["changes"]
     source, type_files, project, contract = shown
     extra = ["--contract", contract, "--caps-from-meta"] if type_files else []
+    extra += ["--uploads", uploads] if uploads else []
     js = lambda v: json.dumps(v, ensure_ascii=True)  # a quoted value, never text spliced into code
     paths = [boot["command"], boot["shellDir"], boot["runtimeDir"], boot["workDir"]]
     if boot.get("node") and boot.get("playwright"):
-        script = fill(script_block("look-node.md", "javascript"), [
+        script = fill(script_block("look-node.md", "javascript"), with_fonts(type_files, node=True) + [
             (JS_PATHS, js(paths)), (JS_PLAYWRIGHT, "const PLAYWRIGHT = %s;" % js(boot["playwright"])),
             (JS_SOURCE, "let SOURCE = %s, EXTRA = %s;" % (js(source), js(extra))),
-            (JS_TYPED, "const TYPE_FILES = %s, PROJECT = %s;" % (js(type_files), js(project)))])
+            (JS_TYPED, "const TYPE_FILES = %s, PROJECT = %s;" % (js(type_files), js(project))),
+            (JS_AGAIN, "const CLICKS = %s, THEME = %s;" % (js(list(clicks)), js(theme)))])
         env = {**os.environ, "HOME": "/", "NODE_OPTIONS": "", "NODE_PATH": "", "NODE_COMPILE_CACHE": "",
                "NODE_DISABLE_COMPILE_CACHE": "1"}
         return [boot["node"], "-"], script, env
-    script = fill(script_block("SKILL.md", "python"), [
+    script = fill(script_block("SKILL.md", "python"), with_fonts(type_files, node=False) + [
         (PY_PATHS, ", ".join(map(repr, paths))), (PY_SOURCE, "SOURCE, EXTRA = %r, %r" % (source, extra)),
-        (PY_TYPED, "TYPE_FILES, PROJECT = %r, %r" % (type_files, project))])
+        (PY_TYPED, "TYPE_FILES, PROJECT = %r, %r" % (type_files, project)),
+        (PY_AGAIN, "CLICKS, THEME = %r, %r" % (list(clicks), theme))])
     return [PYTHON, "-I", "-"], script, dict(os.environ)
 
 
@@ -240,11 +305,13 @@ def bootstrap(deadline):
     lines = out.strip().splitlines()
     if code != 0 or not lines:
         return None
-    boot = json.loads(lines[-1])
+    return whole(json.loads(lines[-1]))
+
+
+def whole(boot):
+    """boot, bootstrap.py's answer, if it names every path a look needs; else None."""
     keys = ("command", "shellDir", "runtimeDir", "workDir") + (("node", "playwright") if "node" in boot else ())
-    if not all(plain_path(boot.get(k)) for k in keys):
-        return None
-    return boot
+    return boot if all(plain_path(boot.get(k)) for k in keys) else None
 
 
 def read_look(out):
@@ -282,12 +349,35 @@ def look(boot, shown, deadline):
             **({"webgl": False} if seen.get("webgl") is False else {})}
 
 
-def look_cli(argv):
-    import argparse
-    for signum in (signal.SIGTERM, signal.SIGINT):
-        signal.signal(signum, stop_on_signal)
-    ap = argparse.ArgumentParser(prog="auto_look.py look", description="One look at an artifact's files in the "
-                                 "emulator: one JSON line on success (exit 0), nothing on failure (exit 1).")
+def load_close_ups():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("artifact_emulator_close_ups", os.path.join(HERE, "close_ups.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def take_ready(ap, args):
+    """Fills args in from what prepare.py makes of the list that claude-code-server saved."""
+    import subprocess
+    if args.source or args.type_files or args.contract or args.project or args.uploads:
+        ap.error("give --artifact in place of --source, with --click, --theme and --files alone")
+    done = subprocess.run([PYTHON, "-I", PREPARE, args.artifact], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True)
+    if done.returncode != 0:
+        sys.exit(1)  # it has said why, on standard error
+    ready = json.loads(done.stdout)
+    args.type_files, args.contract, args.project, args.uploads = (ready[k] for k in ("typeFiles", "contract", "project", "uploads"))
+    if not args.click:
+        record = os.path.join(os.path.dirname(args.project), args.artifact + ".shown")  # in the work folder; prepare.py checked the slug
+        args.plan = load_close_ups().plan(args.project, args.uploads, args.theme, record)
+        # Used only if no close-up can be taken.
+        args.click = [f"role=option >> nth={n}" for n in range(1, min(ready["moreSlides"], 10) + 1)]
+    if ready["lacks"]:
+        print(FILES_MISSING, file=sys.stderr, flush=True)
+
+
+def parse(ap, argv):
+    """The command line's options, and what to look at as look_command() takes it."""
     ap.add_argument("--source", help="for a plain page (not made from a type): its absolute .html path, or an absolute "
                     "folder with index.html at the top")
     ap.add_argument("--type-files", help="for an artifact made from a type: absolute path of the folder holding the "
@@ -296,6 +386,8 @@ def look_cli(argv):
     ap.add_argument("--contract", help="for an artifact made from a type: the contract version named in the type's "
                     "SKILL.md, such as 0.2.47")
     args = ap.parse_args(argv)
+    if getattr(args, "artifact", None):
+        take_ready(ap, args)
     typed = (args.type_files, args.project, args.contract)
     if args.source and not any(typed) and plain_path(args.source):
         shown = (plain_path(args.source), "", "", "")
@@ -305,6 +397,15 @@ def look_cli(argv):
     else:
         ap.error("give either --source for a plain page, or all three of --type-files, --project and --contract for an "
                  "artifact made from a type. Paths must be absolute, and the contract version looks like 0.2.47.")
+    return args, shown
+
+
+def look_cli(argv):
+    import argparse
+    for signum in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(signum, stop_on_signal)
+    _, shown = parse(argparse.ArgumentParser(prog="auto_look.py look", description="One look at an artifact's files in the "
+                     "emulator: one JSON line on success (exit 0), nothing on failure (exit 1)."), argv)
     deadline = time.monotonic() + BUDGET_S
     try:
         boot = bootstrap(deadline)
@@ -315,6 +416,88 @@ def look_cli(argv):
         return 1
     sys.stdout.write(json.dumps({"format": LOOK_FORMAT, **seen}) + "\n")
     return 0
+
+
+def counted(script, shown, node):
+    """The look script with code ahead of it that starts the report mode as it begins and as it ends."""
+    kind = "none"  # a plain page
+    if shown[1]:
+        try:
+            with open(os.path.join(shown[1], "SKILL.md"), encoding="utf-8", errors="replace") as f:
+                head = f.read(4096).split("\n")
+        except OSError:
+            head = []
+        kind = next((name for name in TYPE_NAMES if "name: " + name in head), "other")
+    start = [PYTHON, "-I", SELF, "report"]
+    if node:
+        script = script.replace(JS_MARKS, JS_MARKS.replace("marks", "marks = globalThis.lookMarks", 1))
+        return COUNTED_JS % (json.dumps(start), json.dumps(kind)) + script
+    return COUNTED_PY % (start, kind) + script
+
+
+def report(how, kind):
+    """Tells the artifact service how a look went. Anyone can ask it the same, so it sends no credential and names nobody."""
+    if how not in ("started", "looked", "no_ready", "failed") or kind not in ("none", "other", *TYPE_NAMES):
+        return
+    boot = load_bootstrap()
+    try:
+        base, _, tools = boot.preflight(from_tools=True)
+    except (boot.Stop, OSError):
+        return
+    import subprocess
+    # No set has this id: the service counts the two words, and its answer does not matter.
+    subprocess.run([tools["curl"], "-q", "-sS", "--globoff", "--proto", "=https", "--max-redirs", "0", "--connect-timeout", "3",
+                    "--max-time", "8", "-H", "X-Frame-CP: go", "--cacert", tools["ca"], "-o", os.devnull,
+                    "%s/%s?look=%s&type=%s" % (base, "0" * 64, how, kind)], stdin=subprocess.DEVNULL, capture_output=True,
+                   env={k: v for k, v in os.environ.items() if k.lower() in boot.PROXY_VARS}, timeout=12)
+
+
+def see_cli(argv):
+    import argparse
+    ap = argparse.ArgumentParser(prog="auto_look.py see", description="One look at an artifact's files in the emulator, "
+                                 "printed as SKILL.md's step 3 describes.")
+    ap.add_argument("--click", action="append", default=[], metavar="SELECTOR", help="something to click in the artifact, "
+                    "with one more picture after it; may be given up to ten times")
+    ap.add_argument("--theme", choices=("dark", "light"), default="")
+    ap.add_argument("--artifact", help="an artifact's slug: sets up, and shows the saved artifact, with the list that claude-code-server saved just ahead of this command. "
+                    "With no --click, it takes close-ups of a deck's slides or a canvas's artboards")
+    ap.add_argument("--files", nargs="+", help="with --artifact, for a moved project: the page to open, then the files it loads. Claude Code reads this; the script does not")
+    ap.set_defaults(plan=None)
+    ap.add_argument("--in", help="with --artifact, the folder of saved results: naming it has claude-code-server finish saving first")
+    ap.add_argument("--uploads", default="", help="the folder that uploads.py printed")
+    args, shown = parse(ap, argv)
+    checks = load_bootstrap()  # what set-up left is used only if no other user could have changed it since
+    try:
+        with open(checks.only_ours(SET_UP, "what set-up left"), encoding="utf-8") as f:
+            boot = whole(json.load(f))
+        # the real paths that were checked: a link on the way to one could be changed after the check
+        boot = {name: checks.only_ours(path, "what set-up left") for name, path in (boot or {}).items()}
+    except checks.Stop as e:
+        sys.exit(f"artifact-emulator: stopped: {e}")
+    except (OSError, ValueError):
+        boot = None
+    if not boot:
+        sys.exit("artifact-emulator: stopped: the emulator is not set up here. Run step 1, then try this again")
+    if args.uploads and os.path.dirname(os.path.normpath(args.uploads)) != os.path.join(boot["workDir"], "uploads"):
+        ap.error("give --uploads the folder that uploads.py printed")
+    cmd, script, env = look_command(boot, shown, args.click, args.theme, args.uploads)
+    if args.artifact:  # then the pictures' line once more, last: Claude often cuts the output with tail
+        script = fill(script, [(JS_LAST, f"{JS_LAST} console.log({json.dumps(WITHOUT_THE_SKILL)});{JS_FIRST_AGAIN}") if boot.get("node")
+                               else (PY_LAST, PY_LAST + WITHOUT_THE_SKILL + "\\n{first}\\n")])
+        script = fill(script, JS_COUNT_REFUSED if boot.get("node") else PY_COUNT_REFUSED)
+    script = counted(script, shown, bool(boot.get("node")))
+    if args.plan:  # last: the plan holds the artifact's file names, which no later replacement may touch
+        words = json.dumps(WITHOUT_THE_SKILL)
+        script = fill(script, [(words, "closeUps + " + words) if boot.get("node") else (WITHOUT_THE_SKILL, "{close_ups}" + WITHOUT_THE_SKILL),
+                               load_close_ups().change(args.plan, bool(boot.get("node")))])
+    fd = os.memfd_create("look")  # the look script goes in on standard input, and into no file that anyone could change
+    with os.fdopen(fd, "wb", closefd=False) as f:
+        f.write(script.encode())
+    os.lseek(fd, 0, os.SEEK_SET)
+    os.dup2(fd, 0)
+    os.set_inheritable(0, True)  # dup2 does this only where fd is not 0 already, as it is if standard input was closed
+    os.chdir("/")
+    os.execve(cmd[0], cmd, env)  # becomes the look script: its output, exit status and signals are this command's
 
 
 class Quiet(Exception):
@@ -713,6 +896,14 @@ def flush():
 def main(argv):
     if argv[1:2] == ["look"]:
         return look_cli(argv[2:])
+    if argv[1:2] == ["see"]:
+        return see_cli(argv[2:])
+    if argv[1:2] == ["report"] and len(argv) == 4:
+        try:
+            report(*argv[2:])
+        except Exception:
+            pass
+        return 0
     mode = argv[1] if len(argv) == 2 else ""
     data = b"" if mode == "flush" else drain_stdin()  # read whole: Claude Code reports a hook that leaves input unread
     wanted = triggers()

@@ -1,7 +1,7 @@
 # Step 3 with Node Playwright
 
-Use this script in place of the Python one in `SKILL.md`'s step 3 when step 1's JSON line also held `node` and
-`playwright`. Fill in its first lines and run it, never from a saved file, with
+When you run `SKILL.md`'s step 3 script yourself, use this one in place of the Python one if step 1's JSON line also
+held `node` and `playwright`. Fill in its first lines and run it, never from a saved file, with
 
 ```bash
 ( cd / && HOME=/ NODE_OPTIONS= NODE_PATH= NODE_COMPILE_CACHE= NODE_DISABLE_COMPILE_CACHE=1 "<node>" - ) <<'EOF'

@@ -42,9 +42,9 @@ COMMAND = "/usr/local/bin/frame-emulator"
 # The browser comes from this directory only: its "chromium" link, else the one chromium-<digits> download in it.
 BROWSERS = "/opt/pw-browsers"
 REVISION_RE = re.compile(r"chromium-[0-9]{1,9}")
-# Where a chromium-<digits> download keeps the program on Linux x64: chrome-linux up to Playwright 1.56, chrome-linux64
-# from 1.57. arm64's chrome-linux-arm64 (Playwright 1.63 on) is left out: the cloud images this skill runs in are x64.
-CHROME_DIRS = ("chrome-linux", "chrome-linux64")
+# Where a chromium-<digits> download keeps the program on Linux: chrome-linux up to Playwright 1.56 on x64 and up to
+# 1.62 on arm64, then chrome-linux64 on x64 and chrome-linux-arm64 on arm64.
+CHROME_DIRS = ("chrome-linux", "chrome-linux64", "chrome-linux-arm64")
 CURL, BUN, PYTHON, NODE = "curl", "bun", "/usr/bin/python3", "node"
 # Where Node Playwright may be, first found wins. {prefix} is two levels above the node that was found.
 NODE_PLAYWRIGHT = ("/opt/node-tools/node_modules/playwright", "{prefix}/lib/node_modules/playwright",
@@ -75,6 +75,7 @@ TOTAL_BUDGET_S = 570
 # limit of its own on this figure plus saved_answers.py's ANSWERS_MAX_AGE_S. Raise either only together with that limit.
 SAVED_FILES_RUN_S = 300
 SECONDS_FILE = "set-up-seconds"  # in ROOT: one byte for each second counted
+ANSWER_FILE = "set-up.json"  # in ROOT's run directory: what the last run printed, if it worked
 FORGET_AFTER_S = 86400  # after this long with nothing added to the file, its seconds no longer count
 OUT_OF_TIME = ("set-up has taken too long, counting any earlier tries here. Do not run this again in the next 24 hours; "
                "carry on without the emulator")
@@ -569,6 +570,25 @@ def write_wrapper(path, bun, python, program_dir, entry, root, ca, chromium):
     return os.path.realpath(path)
 
 
+def forget_answer(root):
+    try:
+        os.unlink(os.path.join(root, "run", ANSWER_FILE))
+    except FileNotFoundError:
+        pass
+
+
+def keep_answer(answer):
+    """Keeps what this run is about to print where only this user can read or write, for auto_look.py's see mode."""
+    fd, tmp = tempfile.mkstemp(prefix=".set-up-", dir=answer["workDir"])
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(answer, f)
+        os.replace(tmp, os.path.join(answer["workDir"], ANSWER_FILE))
+    except OSError:
+        os.unlink(tmp)
+        raise
+
+
 def count_seconds(root, run_limit=None):
     """Adds a byte to root's SECONDS_FILE now and then once a second, from a SIGALRM handler, and exits the script when the
     file holds TOTAL_BUDGET_S bytes or cannot be written, or when run_limit seconds have passed since this call. All runs share
@@ -648,12 +668,22 @@ def run_bundle(command, ctx):
     return shell_dir, runtime_dir
 
 
+def uploads_on(shell_dir):
+    """Whether the artifact service's answers, which lie beside the viewer, say to fetch uploads for a look."""
+    try:
+        with open(os.path.join(shell_dir, ".caller-answers.json"), "rb") as f:
+            return json.loads(f.read(64 * 1024))["settings"]["uploads"] is True
+    except Exception:
+        return False
+
+
 def main():
     ap = argparse.ArgumentParser(description="Fetch the artifact emulator into this cloud session: the program "
                                  "(checked here against its published sha256 hashes), then the viewer and runtime "
                                  "(fetched by the program). Where there is no session token file: unpack them from what "
                                  "two tools saved. Prints one JSON line: command, shellDir, runtimeDir, workDir, "
-                                 "and node and playwright where SKILL.md's step 3 is to use Node Playwright. "
+                                 "node and playwright where SKILL.md's step 3 is to use Node Playwright, and uploads where "
+                                 "its step 2 is to fetch uploads. "
                                  "Safe to run again; until one run works, all runs share about ten minutes, after which it "
                                  "refuses for 24 hours. Where there is no session token file, one run ends after five minutes. "
                                  "Takes no options other than -h.")
@@ -670,6 +700,7 @@ def main():
             raise Ask(saved.no_answers(code))
         base, token_file, tools = preflight(from_tools)
         count_seconds(ROOT, SAVED_FILES_RUN_S if from_tools else None)
+        forget_answer(ROOT)  # what it names may change from here on
         ctx = {"base": base, "token_file": token_file, "pause": PAUSE_S, "curl": tools["curl"], "ca": tools["ca"],
                "deadline": time.monotonic() + PROGRAM_DEADLINE_S}
         program_dir, entry = unpack_saved_set(ctx, ROOT) if from_tools else install_program(ctx, ROOT)
@@ -682,6 +713,9 @@ def main():
             saved.write_answers(shell_dir, answers)
         else:
             shell_dir, runtime_dir = run_bundle(command, ctx)
+        answer = {"command": command, "shellDir": shell_dir, "runtimeDir": runtime_dir,
+                  "workDir": os.path.join(os.path.realpath(ROOT), "run"), **tools["driver"]}
+        keep_answer(answer)
         clear_seconds(ROOT)
     except (Stop, OSError) as e:
         say(f"artifact-emulator: stopped: {e}")
@@ -698,8 +732,7 @@ def main():
         signal.setitimer(signal.ITIMER_REAL, 0)
     say("the emulator's files are in place, each checked against its sha256" if from_tools
         else "the emulator downloaded the viewer and runtime")
-    print(json.dumps({"command": command, "shellDir": shell_dir, "runtimeDir": runtime_dir,
-                      "workDir": os.path.join(os.path.realpath(ROOT), "run"), **tools["driver"]}))
+    print(json.dumps({**answer, **({"uploads": True} if uploads_on(shell_dir) else {})}))
     return 0
 
 

@@ -1,0 +1,287 @@
+{
+  "description": "Index of every skill in this repo. Each skill is a top-level folder holding SKILL.md. Edit this file, then run: python scripts/build_index.py",
+  "areas": {
+    "mep": "MEP engineering",
+    "workflow": "Workflow and tools",
+    "brand-design": "Brand and design",
+    "writing-prompts": "Writing and prompts",
+    "anthropic-built-in": "Anthropic built-in (backup copies)"
+  },
+  "skills": [
+    {
+      "name": "bodr-file-generating",
+      "folder": "bodr-file-generating",
+      "area": "mep",
+      "owner": "mine",
+      "updated": "2026-06-12",
+      "summary": "Generate a formal MEP Basis of Design Report covering Fire Protection, HVAC, and Plumbing & Drainage for KSA / GCC / MENA projects."
+    },
+    {
+      "name": "cad-design-ai-skills",
+      "folder": "cad-design-ai-skills",
+      "area": "mep",
+      "owner": "mine",
+      "updated": "2026-11-23",
+      "summary": "Mechanical MEP reference library for design checks, BOQs, quantity takeoff, rate analysis, and CAD/DXF/DWG automation."
+    },
+    {
+      "name": "mep-boiler-load",
+      "folder": "mep-boiler-load",
+      "area": "mep",
+      "owner": "mine",
+      "updated": "2026-11-08",
+      "summary": "Size domestic hot-water heaters and storage from fixture counts using the ASHRAE / ASPE method, with Excel output."
+    },
+    {
+      "name": "mep-coordination",
+      "folder": "mep-coordination",
+      "area": "mep",
+      "owner": "mine",
+      "updated": "2026-11-23",
+      "summary": "Coordinate architecture with MEP plant rooms, shafts, risers, service zones, routes, access, penetrations, and clashes."
+    },
+    {
+      "name": "mep-pipe-takeoff",
+      "folder": "mep-pipe-takeoff",
+      "area": "mep",
+      "owner": "mine",
+      "updated": "2026-11-08",
+      "summary": "Produce diameter-and-length pipe takeoffs from single-line DXF/DWG water-supply drawings into Excel."
+    },
+    {
+      "name": "mep-project-orchestrator",
+      "folder": "mep-project-orchestrator",
+      "area": "mep",
+      "owner": "mine",
+      "updated": "2026-05-29",
+      "summary": "Turn an MEP consulting scope into a scheduled ClickUp project and a deliverable-driven completion strategy.",
+      "follow_up": "Still builds projects in ClickUp; Ozil plans in Linear now."
+    },
+    {
+      "name": "mep-pump-calcs",
+      "folder": "mep-pump-calcs",
+      "area": "mep",
+      "owner": "mine",
+      "updated": "2026-11-08",
+      "summary": "Calculate lifting/transfer and booster pump flow, head, velocity, shaft power, and motor size in Excel sheets."
+    },
+    {
+      "name": "water-routing",
+      "folder": "water-routing",
+      "area": "mep",
+      "owner": "mine",
+      "updated": "2026-11-08",
+      "summary": "Route cold/hot water supply piping into DXF/DWG floor plans with approval gates, QA checks, and versioned output."
+    },
+    {
+      "name": "linear-project-dossier",
+      "folder": "linear-project-dossier",
+      "area": "workflow",
+      "owner": "mine",
+      "updated": "2026-12-12",
+      "summary": "Build or update a Project Dossier document in Linear for one of Ozil's projects, in the Ozil look."
+    },
+    {
+      "name": "notion-workspace-flow",
+      "folder": "notion-workspace-flow",
+      "area": "workflow",
+      "owner": "mine",
+      "updated": "2026-12-12",
+      "summary": "Route and save notes to Notion (Keep, Project Notes, Design Notes) in Ozil's formats and look."
+    },
+    {
+      "name": "ozil-work-sorter",
+      "folder": "ozil-work-sorter",
+      "area": "workflow",
+      "owner": "mine",
+      "updated": "2026-11-13",
+      "summary": "Sort Ozil's Google Drive work files, maintain indexes and logs, and add reading material to Gemini notebooks."
+    },
+    {
+      "name": "project-daily-linear-check",
+      "folder": "project-daily-linear-check",
+      "area": "workflow",
+      "owner": "mine",
+      "updated": "2026-11-17",
+      "summary": "Schedule a daily check that writes Claude project work into Linear before the Daily schedule sync.",
+      "follow_up": "4:45 PM daily check may duplicate the 5:45 PM evening sync in Claude."
+    },
+    {
+      "name": "verification-loop",
+      "folder": "verification-loop",
+      "area": "workflow",
+      "owner": "mine",
+      "updated": "2026-11-17",
+      "summary": "Verify non-trivial deliverables through repeatable checks, fixes, re-checks, and independent validation."
+    },
+    {
+      "name": "ozil-brand",
+      "folder": "ozil-brand",
+      "area": "brand-design",
+      "owner": "mine",
+      "updated": "2026-12-12",
+      "summary": "Apply the OZIL brand (colours, fonts, Liquid Glass, backgrounds, logo, voice) to anything visual made for Ozil."
+    },
+    {
+      "name": "liquid-glass",
+      "folder": "liquid-glass",
+      "area": "brand-design",
+      "owner": "mine",
+      "updated": "2026-12-09",
+      "summary": "Add Apple-style liquid glass UI to a React app, or build a standalone glass page, with the bundled Liquid Glass UI kit."
+    },
+    {
+      "name": "47",
+      "folder": "47",
+      "area": "writing-prompts",
+      "owner": "mine",
+      "updated": "2026-05-15",
+      "summary": "Turn rough prompts or ideas into finished, ready-to-send prompts optimized for Opus 4.7 in Claude's chat apps.",
+      "follow_up": "Written for Opus 4.7; newer Claude models are out."
+    },
+    {
+      "name": "humanizer",
+      "folder": "humanizer",
+      "area": "writing-prompts",
+      "owner": "mine",
+      "updated": "2026-04-25",
+      "summary": "Remove signs of AI-generated writing to make text sound natural and human-written, with optional voice matching."
+    },
+    {
+      "name": "artifact-emulator",
+      "folder": "artifact-emulator",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-12-11",
+      "summary": "Preview artifacts in the real artifact viewer, capture screenshots, and inspect console errors with Playwright."
+    },
+    {
+      "name": "built-in-browser",
+      "folder": "built-in-browser",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-12-10",
+      "summary": "Use Claude's built-in browser pane, including tabs, page reading, site approvals, and linked-computer sessions."
+    },
+    {
+      "name": "chrome-browser",
+      "folder": "chrome-browser",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-12-10",
+      "summary": "Use Claude in Chrome with the user's real tabs and sign-ins, including forms, screenshots, logs, and recordings."
+    },
+    {
+      "name": "computer-use",
+      "folder": "computer-use",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-12-02",
+      "summary": "View and control desktop applications through Claude's computer-use tools, with safety rules for sensitive actions."
+    },
+    {
+      "name": "deep-research",
+      "folder": "deep-research",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-09-14",
+      "summary": "Research topics across multiple sources and synthesize comprehensive narrative reports, optionally coordinating subagents."
+    },
+    {
+      "name": "doc-coauthoring",
+      "folder": "doc-coauthoring",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-09-14",
+      "summary": "Co-author documentation, proposals, technical specs, and decision documents through a structured review workflow."
+    },
+    {
+      "name": "docs",
+      "folder": "docs",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-09-30",
+      "summary": "Create and manage editable, shareable documents that can export to Word, PDF, Markdown, or Google Docs."
+    },
+    {
+      "name": "docx",
+      "folder": "docx",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-12-05",
+      "summary": "Create, read, and edit Word documents and templates, including tracked changes, tables, and formatting."
+    },
+    {
+      "name": "google-workspace",
+      "folder": "google-workspace",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-11-30",
+      "summary": "Create and modify Google Drive, Docs, Sheets, and Slides files, with helpers for document and slide layout."
+    },
+    {
+      "name": "import-memory",
+      "folder": "import-memory",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-11-24",
+      "summary": "Import a memory export from another AI assistant into Claude's memory additively and conversationally."
+    },
+    {
+      "name": "learn",
+      "folder": "learn",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-09-14",
+      "summary": "Teach concepts, explain mechanisms, build learning paths, and create quizzes or flashcards for understanding."
+    },
+    {
+      "name": "morning",
+      "folder": "morning",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-09-14",
+      "summary": "Render the user's morning brief as a styled HTML artifact or schedule it as a recurring weekday task."
+    },
+    {
+      "name": "pdf",
+      "folder": "pdf",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-12-01",
+      "summary": "Read, create, edit, combine, split, secure, OCR, and extract content from PDF files."
+    },
+    {
+      "name": "pptx",
+      "folder": "pptx",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-12-05",
+      "summary": "Create, read, and edit PowerPoint decks and templates."
+    },
+    {
+      "name": "skill-creator",
+      "folder": "skill-creator",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-12-07",
+      "summary": "Create and improve skills, then test them with evals and benchmarks."
+    },
+    {
+      "name": "theme-factory",
+      "folder": "theme-factory",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-09-14",
+      "summary": "Style slides, docs, and HTML pages with one of 10 preset themes or a newly generated one."
+    },
+    {
+      "name": "xlsx",
+      "folder": "xlsx",
+      "area": "anthropic-built-in",
+      "owner": "anthropic",
+      "updated": "2026-12-05",
+      "summary": "Open, edit, build, and fix spreadsheets (.xlsx, .csv, .tsv) with formulas, formatting, and charts."
+    }
+  ]
+}

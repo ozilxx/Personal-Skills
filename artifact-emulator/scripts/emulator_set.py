@@ -24,10 +24,10 @@ TOOL = "mcp__claude-artifacts__emulator_files"
 # The zip's first member: the list of the others. No file of a set can have this name.
 LIST = "_emulator/set.json"
 KEPT_LIST = "set.json"  # the list's bytes, kept at the top of an unpacked set
-MAX_ZIP_BYTES = 8 * 1024 * 1024
+MAX_ZIP_BYTES = 11 * 1024 * 1024
 MAX_LIST_BYTES = 256 * 1024
 MAX_FILES = 1024
-MAX_TOTAL_BYTES = 24 * 1024 * 1024
+MAX_TOTAL_BYTES = 32 * 1024 * 1024
 MAX_PATH_BYTES = 240
 # Names of ASCII letters, digits, ".", "_" and "-", none starting with a dot, joined by single slashes. Use fullmatch.
 PATH_RE = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*")
