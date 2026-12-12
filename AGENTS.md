@@ -11,7 +11,8 @@ This repo is the shared skill set for every AI Ozil uses. Keep it consistent so 
 5. **No secrets.** Never commit API keys, tokens, passwords or account numbers. Point to where a secret is kept instead.
 6. **Update the index.** After adding, removing or changing a skill, edit `skills.json` (area, owner, updated date, one-line summary) and run `python scripts/build_index.py`. It must print `OK`.
 7. **Built-in Anthropic skills** (`owner: anthropic`) are backup copies. Refresh them from Claude; don't edit them here.
-8. **Branch and pull request.** Don't push straight to `main`; every AI reads it. Open a pull request so Ozil can review it first.
+8. **Removed skills stay removed.** Skills listed under `removed` in `skills.json` were deleted on purpose. Never add them back, even if they still exist in Claude or another AI; the check script fails if one returns.
+9. **Branch and pull request.** Don't push straight to `main`; every AI reads it. Open a pull request so Ozil can review it first.
 
 ## Areas
 

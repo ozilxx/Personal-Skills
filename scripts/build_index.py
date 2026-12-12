@@ -7,6 +7,7 @@ Usage (from the repo root):
 Checks:
 - every top-level folder with a SKILL.md is listed in skills.json, and every
   entry in skills.json points at a folder that has a SKILL.md
+- no skill listed under `removed` in skills.json has come back
 - each SKILL.md starts with frontmatter whose `name` matches its folder and
   which has a `description`
 """
@@ -40,6 +41,11 @@ def check(index):
         errors.append(f"{f}: folder has SKILL.md but is missing from skills.json")
     for f in sorted(listed - on_disk):
         errors.append(f"{f}: listed in skills.json but has no SKILL.md")
+    for r in index.get("removed", []):
+        if (ROOT / r["name"]).exists():
+            errors.append(f"{r['name']}: was removed on purpose ({r['reason']}); delete the folder, don't add it back")
+        if r["name"] in listed:
+            errors.append(f"{r['name']}: is in both 'skills' and 'removed'")
     for s in index["skills"]:
         if s["area"] not in index["areas"]:
             errors.append(f"{s['folder']}: unknown area '{s['area']}'")
@@ -67,6 +73,11 @@ def tables(index):
         for s in sorted(rows, key=lambda r: r["name"]):
             note = f" **Follow-up:** {s['follow_up']}" if s.get("follow_up") else ""
             out.append(f"| [`{s['name']}`]({s['folder']}/SKILL.md) | {s['summary']}{note} | {s.get('updated') or '-'} |")
+        out.append("")
+    removed = index.get("removed", [])
+    if removed:
+        out += ["### Removed on purpose", "", "These were deleted and must not be added back, even if they still exist in Claude.", ""]
+        out += [f"- `{r['name']}` ({r['removed']}): {r['reason']}" for r in removed]
         out.append("")
     return "\n".join(out).rstrip() + "\n"
 
