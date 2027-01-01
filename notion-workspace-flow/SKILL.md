@@ -1,6 +1,6 @@
 ---
-name: "notion-workspace-flow"
-description: "Route and save Ozil's notes to Notion (Keep, Project Notes, Design Notes) in his exact formats and the Ozil look (Sample B): covers, gray icons, calm colours."
+name: notion-workspace-flow
+description: 'Route and save Ozil''s notes to Notion (Keep, Project Notes / Project Log, Design Notes) in his exact formats and the Ozil look (Sample B): covers, gray icons, calm colours.'
 ---
 
 # Notion Workspace Flow
@@ -11,7 +11,7 @@ Route every Notion capture into the right pinned dashboard inside **Abdelrhman's
 
 - **English-only content:** Write all Notion page titles, headings, tags, database properties, and body text in English only, even when the user chats in Arabic, unless the user explicitly asks for another language.
 - **Discipline naming:** Treat `Water Supply` (`W.S`) and `Drainage` as separate disciplines rather than grouping them under generic `Plumbing`.
-- **Strict system separation:** Keep Notion captures separate from Linear, Google Calendar, Google Drive, Google Keep, Google Tasks, and legacy Google Docs unless the user explicitly asks otherwise.
+- **Strict system separation:** Keep Notion captures separate from Linear, Google Calendar, Google Drive, Google Keep, Google Tasks, and legacy Google Docs unless the user explicitly asks otherwise — **exception:** under the Project Log standing rule, if a logged fact changes a Linear task's date, scope, or detail, update that Linear task too and report it after.
 - **Ozil look (Sample B, Dec 12):** every new page gets its section's cover (set `cover` on create/update) and a gray Notion icon, never an emoji: Project Notes cover `https://lh3.googleusercontent.com/d/1GVb3L78W_coCx6BZjcWw0GLuEWqc-T1b`, Design Notes cover `https://lh3.googleusercontent.com/d/1YHMqDwvKC-CSCJKfsMOzCDLhZP6YAnYh` (Notebooks and Topics too), Design Concept notes cover `https://lh3.googleusercontent.com/d/1piAZNfjVb2aVELmbrUoERlm_REAohy4C`, Keep cover `https://lh3.googleusercontent.com/d/1zDfIY4tdH7oqjf8qC1fXLxxdHe2mr6p_` (notes and Collections). Images live in Drive folder "Ozil Brand Assets" (`1VzQFN7pobK_LvoP5RPWr3bPjK96QHfE3`, link-viewable); put nothing else in that folder. Callouts use `gray_bg`; labels that carry information use blue text; at most one red label per page. Change only the look, never the structure.
 
 ## When to Use (Dashboard Routing)
@@ -20,33 +20,88 @@ Pick exactly one primary destination based on what the user wants to save:
 
 | Intent | Target Dashboard | URL |
 | :--- | :--- | :--- |
-| Active MEP project log, coordination decision, or site note | **Project Notes** | `https://app.notion.com/p/0c51deb787c78203bd4a810881ef6cc5` |
+| Active MEP project log (`log <project>: ...`), coordination decision, or site note | **Project Notes** | `https://app.notion.com/p/0c51deb787c78203bd4a810881ef6cc5` |
 | Reusable MEP engineering concept, code sizing method, or formula | **Design Notes** | `https://app.notion.com/p/Design-Notes-4301deb787c7816ebd51d605bf1d7153` |
 | Date-based or exact-time reminder | **My Reminders** | `https://app.notion.com/p/My-Reminders-0051deb787c7837bb80e814f6a1f7901` |
 | Daily chat answer, article, idea, AI/skill note, or `keep` command | **Keep** | `https://app.notion.com/p/Keep-e081deb787c78376bd7c8186346516d3` |
 
 If the user sends `keep` with a date or time (e.g., `keep tomorrow 9pm`), save the note in **Keep** AND create the reminder in **My Reminders**.
 
+## Trigger Words (Messy Input → Structured Note)
+
+When a message starts with (or names) one of these words, route straight to that dashboard without asking which one, however random, mixed-language or unordered the content is:
+
+| Trigger (any case, Arabic or English) | Dashboard |
+| :--- | :--- |
+| `log <project>: ...` (any language, however messy) | **Project Notes** (Project Log rule) |
+| `keep`, `كيب` | **Keep** |
+| `project notes`, `project note`, `pn`, `بروجكت نوتس` | **Project Notes** |
+| `design notes`, `design note`, `dn`, `ديزاين نوتس` | **Design Notes** |
+
+For every triggered capture:
+
+1. **Read the shape first:** Fetch that dashboard's template (Design Concept for Design Notes) or, when it has no template, the newest existing note in that database, and copy its exact section order, headings, block types and label styles. Never invent new sections and never drop one.
+2. **Rebuild the content into that shape:** Sort the user's scattered text, numbers, pasted chat, tables, images or files into the matching sections. Rewrite in crisp English; keep every number, unit, size and code reference exactly as given. Do not add design numbers, clauses or quantities the user did not give or that are not in his code files; leave a section short rather than guessing.
+3. **Fill every property** the database has (Type, Notebook, Topics, Entry Type, Question Status, Standard, Clause, Authority, Format, Color, Date, Tags, Category, Collection, Pin, Starred) and link the full Topic → Notebook → Note chain, reusing existing Notebooks and Topics.
+4. **Duplicate check before saving:** Search the target database. If a near-duplicate exists, ask with buttons Update / Save new / Skip.
+5. **If something blocks a correct save** (e.g., Project Notes with no project named and none inferable), ask one question with choice buttons, never a typed answer.
+6. **Confirm** in one short line in the chat language with the page link.
+
 ## Steps by Dashboard
 
 ### 1. Project Notes (Active MEP Projects)
 
-Use for per-project engineering notes tied to active Linear projects.
+Use for per-project engineering notes and running project logs tied to active Linear projects.
 
 - **Databases:**
   - `Notes`: `collection://88d1deb7-87c7-83ea-ba31-07b7ba5cdb04`
   - `Notebooks` (Projects): `collection://7bd1deb7-87c7-8224-93d9-07dcc539f4d7`
   - `Topics` (Initiatives): `collection://2d81deb7-87c7-83ea-842c-87d68f11eb7d` (`Gina Consultant Office`, `Alex Designs`, `Freelance`, `Engineering Tools`)
 
-1. Set `Type` to the colored MEP discipline (`W.S` Blue, `Drainage` Green, `HVAC` Purple, `F.F` Red).
-2. Link both `Notebook` (the matching project) and `Topics` (the matching initiative).
-3. Write notes in crisp, direct technical MEP English: one scannable sentence per item with exact pipe sizes, units, zones, and code names.
-4. Set the note's icon to `icons/thought_gray` (quick fleeting note) or `icons/book_gray` (code or reference note), and its cover to the Project Notes cover.
-5. Format checklist items in the exact calm blue/gray style:
+#### Standing Rule: Project Log (`log <project>: ...`)
+
+Apply every time, in every chat, whenever Ozil writes `log <project>: ...` in any language, however messy:
+
+- **Where:** `Project Notes` > Databases > `Notes` (`collection://88d1deb7-87c7-83ea-ba31-07b7ba5cdb04`). Running project facts go here, **not** in the Linear dossier.
+- **One note per message:** Make ONE note per log message, even if it holds several facts.
+- **Title:** `<Project> — <short topic>` (e.g., `Warehouses — HAP Inputs & Site Location`). No date and no word `Log` in the title.
+- **Date:** Put it only in the `Date` property.
+- **Body:** One dated line per fact, cleaned up in clear English. Put any images at the end.
+- **Properties:**
+  - `Entry Type` (select): `Decision`, `Client request`, `Design change`, `Info received`, or `Open question`
+  - `Question Status` (select): `Open` or `Closed` (set only for open questions)
+  - `Type`: the discipline (`W.S`, `Drainage`, `HVAC`, `F.F`)
+  - `Notebook`: link the project (and `Topics` for the initiative)
+- **No invention:** Never invent numbers, code clauses, or quantities. Mark anything unclear `to confirm`.
+- **Linear task sync:** If a logged fact changes a task in Linear (a date, scope, or detail), update that task too and tell Ozil after.
+- **Schema preservation:** Keep existing database fields and templates as they are. If `Entry Type` or `Question Status` is missing, add them as select fields.
+
+#### Open Design Questions & RFI Notes (Meeting / Coordination Questions)
+
+Use this exact format whenever saving open project questions, RFIs, or assumptions to confirm in **Project Notes**:
+
+1. **No dates in the body:** Never put `YYYY-MM-DD` dates on checklist lines (the date belongs only in the `Date` property).
+2. **Plain, everyday English:** Write each question in simple, direct, easy-to-read English that Ozil can ask naturally in a meeting—avoid dense jargon or stiff formal RFI wording while keeping exact numbers, room tags, and units accurate.
+3. **Group by who you're asking:** Organize checklists under blue `###` section headings by recipient/discipline (e.g., `Client / Operations`, `Architect`, `Structural Engineer`, `Electrical Engineer`), with a bold short topic lead-in on each checkbox:
 
 ```markdown
-- [ ] <span color="gray">YYYY-MM-DD</span> · <b><span color="blue">Discipline / Area</span></b> - Tight technical note with exact sizes, units, and code reference.
+### <span color="blue">Client / Operations</span>
+
+- [ ] **Short topic:** Plain, direct question with exact numbers or assumptions to confirm?
+
+### <span color="blue">Architect</span>
+
+- [ ] **Short topic:** Plain, direct question with exact dimensions or room tags?
 ```
+
+4. **Properties & Look:** Set `Entry Type: Open question`, `Question Status: Open`, `Type` to the discipline (`W.S`, `Drainage`, `HVAC`, `F.F`), link `Notebook` and `Topics`, put the date in `Date` only, use a gray Notion icon (`icons/thinking_lightgray` or `icons/thought_gray`, no emoji), and apply the Project Notes cover.
+
+#### General Project Notes Formatting
+
+1. Set `Type` to the colored MEP discipline (`W.S` Blue, `Drainage` Green, `HVAC` Purple, `F.F` Red).
+2. Link both `Notebook` (the matching project) and `Topics` (the matching initiative).
+3. Write notes in crisp, plain, easy-to-scan English—keep exact sizes, units, zones, and code names, and keep dates in the `Date` property rather than repeating `YYYY-MM-DD` on every checklist line (unless logging a multi-date Project Log timeline).
+4. Set the note's icon to `icons/thought_gray` (quick fleeting note) or `icons/book_gray` (code or reference note), and its cover to the Project Notes cover.
 
 ### 2. Design Notes (Reusable MEP Engineering Concepts)
 
@@ -110,3 +165,4 @@ After saving, confirm briefly in the user's conversation language with clickable
 - **Do not stop at API `Date` for exact-time reminders:** Without setting `Include time` and `Remind -> At time of event` in the Notion UI, mobile push notifications will not fire at the requested minute.
 - **Do not scrape code tables from websites:** Always pull code excerpts and screenshots from the user's Google Drive code PDFs.
 - **If a reminder time is vague** (e.g., "later"), save the Keep note first and ask for the exact date and time before creating the reminder.
+- **Image upload route:** Direct Notion file upload (`api.notion.com`) may be blocked by the network. Use Google Drive `create_file` into `Design Notes Code Screenshots` (from a file under `/home/user`, not `/tmp`), then `notion-create-attachment` with `https://lh3.googleusercontent.com/d/<FILE_ID>` and embed the returned `file-upload://` source.
